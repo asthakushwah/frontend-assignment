@@ -1,5 +1,6 @@
-// Application state controller, event wiring, theme persistence, and initialization.
+// Application state controller, animated custom dropdowns, FLIP transitions, counters, & Cmd+K palette.
 
+import { createCommandPalette } from "./js/cmdk.js";
 import {
   buildOverloadedDataset,
   formatFullDate,
@@ -13,6 +14,12 @@ import {
   sortItems,
 } from "./js/filters.js";
 import {
+  animateCount,
+  capturePositions,
+  playFlip,
+  updateNavIndicator,
+} from "./js/motion.js";
+import {
   escapeHtml,
   renderAttentionCards,
   renderClientGrid,
@@ -22,6 +29,7 @@ import {
   renderMetricsStrip,
   renderMobileCards,
   renderSidebarClients,
+  renderSkeletons,
 } from "./js/render.js";
 
 const PAGE_SIZE = 50;
@@ -33,12 +41,38 @@ const VIEW_TITLES = {
   post: "Post & delivery",
 };
 
+const STATIC_DROPDOWN_OPTIONS = {
+  status: [
+    { value: "all", label: "All statuses" },
+    { value: "todo", label: "To do" },
+    { value: "in_progress", label: "In progress" },
+    { value: "client_review", label: "Client review" },
+    { value: "blocked", label: "Blocked" },
+    { value: "done", label: "Done" },
+  ],
+  priority: [
+    { value: "all", label: "All priorities" },
+    { value: "urgent", label: "Urgent" },
+    { value: "high", label: "High" },
+    { value: "normal", label: "Normal" },
+    { value: "low", label: "Low" },
+  ],
+  sort: [
+    { value: "smart", label: "Next up (priority & due)" },
+    { value: "due_asc", label: "Due date (earliest first)" },
+    { value: "due_desc", label: "Due date (latest first)" },
+    { value: "priority_desc", label: "Priority (urgent → low)" },
+    { value: "id_asc", label: "Job ID (WRD-101…)" },
+  ],
+};
+
 const state = {
   today: "",
   baseItems: [],
   people: [],
   peopleByInitials: new Map(),
   clientBrands: new Map(),
+  prevMetrics: null,
 
   datasetMode: "normal", // "normal" | "overloaded" | "empty"
   view: "all", // "all" | "attention" | "preprod" | "post"
@@ -56,7 +90,10 @@ const state = {
 };
 
 const dom = {
+  main: document.getElementById("main-content"),
   sidebar: document.getElementById("sidebar"),
+  sidebarNav: document.getElementById("sidebar-nav"),
+  navIndicator: document.getElementById("nav-indicator"),
   navScrim: document.getElementById("nav-scrim"),
   detailScrim: document.getElementById("detail-scrim"),
   sidebarOpen: document.getElementById("sidebar-open"),
@@ -79,6 +116,7 @@ const dom = {
   retryLoad: document.getElementById("retry-load"),
 
   metricsStrip: document.getElementById("metrics-strip"),
+  triageLayout: document.getElementById("triage-layout"),
   attentionSection: document.getElementById("attention-section"),
   attentionSummary: document.getElementById("attention-summary"),
   toggleAttentionAll: document.getElementById("toggle-attention-all"),
@@ -94,11 +132,6 @@ const dom = {
   mobileFilterToggle: document.getElementById("mobile-filter-toggle"),
   mobileFilterCount: document.getElementById("mobile-filter-count"),
   filterControls: document.getElementById("filter-controls"),
-  filterClient: document.getElementById("filter-client"),
-  filterStatus: document.getElementById("filter-status"),
-  filterPriority: document.getElementById("filter-priority"),
-  filterOwner: document.getElementById("filter-owner"),
-  sortSelect: document.getElementById("sort-select"),
   clearFilters: document.getElementById("clear-filters"),
   activeChips: document.getElementById("active-chips"),
 
@@ -110,12 +143,107 @@ const dom = {
 
   detailDrawer: document.getElementById("detail-drawer"),
   detailContent: document.getElementById("detail-content"),
+
+  cmdkTrigger: document.getElementById("cmdk-trigger"),
+  cmdkTriggerMobile: document.getElementById("cmdk-trigger-mobile"),
+  cmdkBackdrop: document.getElementById("cmdk-backdrop"),
+  cmdkDialog: document.getElementById("cmdk-dialog"),
+  cmdkInput: document.getElementById("cmdk-input"),
+  cmdkList: document.getElementById("cmdk-list"),
 };
+
+let cmdk = null;
+let openDropdownKey = null;
 
 function getActiveItems() {
   if (state.datasetMode === "empty") return [];
   if (state.datasetMode === "overloaded") return buildOverloadedDataset(state.baseItems);
   return state.baseItems;
+}
+
+function getDropdownOptions(items) {
+  const clients = [...new Set(items.map((i) => i.client))].sort();
+  const owners = [...new Set(items.flatMap((i) => i.owners))].sort();
+
+  return {
+    client: [
+      { value: "all", label: "All clients" },
+      ...clients.map((c) => ({ value: c, label: c })),
+    ],
+    owner: [
+      { value: "all", label: "All owners" },
+      ...owners.map((init) => {
+        const person = state.peopleByInitials.get(init);
+        return { value: init, label: person ? `${init} — ${person.name}` : init };
+      }),
+    ],
+    status: STATIC_DROPDOWN_OPTIONS.status,
+    priority: STATIC_DROPDOWN_OPTIONS.priority,
+    sort: STATIC_DROPDOWN_OPTIONS.sort,
+  };
+}
+
+function syncDropdowns(items) {
+  const optionsMap = getDropdownOptions(items);
+
+  document.querySelectorAll("[data-dropdown]").forEach((root) => {
+    const key = root.dataset.dropdown;
+    const options = optionsMap[key] || [];
+    const currentValue = state[key];
+
+    if (!options.some((o) => o.value === currentValue)) {
+      state[key] = options[0]?.value || "all";
+    }
+
+    const activeOption = options.find((o) => o.value === state[key]) || options[0];
+    const valueEl = root.querySelector(".dropdown__value");
+    if (valueEl && activeOption) {
+      valueEl.textContent = activeOption.label;
+    }
+
+    const menuEl = root.querySelector(".dropdown__menu");
+    if (menuEl) {
+      menuEl.innerHTML = options
+        .map((opt) => {
+          const isSelected = opt.value === state[key];
+          return `
+            <button
+              type="button"
+              class="dropdown__option ${isSelected ? "is-selected" : ""}"
+              role="option"
+              aria-selected="${isSelected}"
+              data-dropdown-key="${escapeHtml(key)}"
+              data-dropdown-value="${escapeHtml(opt.value)}"
+            >
+              <span>${escapeHtml(opt.label)}</span>
+              ${isSelected ? `<span aria-hidden="true">✓</span>` : ""}
+            </button>`;
+        })
+        .join("");
+    }
+  });
+}
+
+function closeAllDropdowns() {
+  openDropdownKey = null;
+  document.querySelectorAll("[data-dropdown]").forEach((root) => {
+    root.classList.remove("is-open");
+    const trigger = root.querySelector(".dropdown__trigger");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+  });
+}
+
+function toggleDropdown(key) {
+  const target = document.querySelector(`[data-dropdown="${key}"]`);
+  if (!target) return;
+  const wasOpen = openDropdownKey === key;
+  closeAllDropdowns();
+  if (!wasOpen) {
+    openDropdownKey = key;
+    target.classList.add("is-open");
+    const trigger = target.querySelector(".dropdown__trigger");
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+  }
 }
 
 function getActiveFilterDescriptors() {
@@ -154,36 +282,7 @@ function resetAllFilters() {
   state.owner = "all";
   state.showDone = true;
   state.pageSizeLimit = PAGE_SIZE;
-
   dom.searchInput.value = "";
-  dom.filterClient.value = "all";
-  dom.filterStatus.value = "all";
-  dom.filterPriority.value = "all";
-  dom.filterOwner.value = "all";
-}
-
-function populateSelectOptions(items) {
-  const clients = [...new Set(items.map((i) => i.client))].sort();
-  const prevClient = state.client;
-  dom.filterClient.innerHTML =
-    `<option value="all">All clients</option>` +
-    clients.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-  dom.filterClient.value = clients.includes(prevClient) ? prevClient : "all";
-  if (dom.filterClient.value !== prevClient) state.client = "all";
-
-  const owners = [...new Set(items.flatMap((i) => i.owners))].sort();
-  const prevOwner = state.owner;
-  dom.filterOwner.innerHTML =
-    `<option value="all">All owners</option>` +
-    owners
-      .map((init) => {
-        const person = state.peopleByInitials.get(init);
-        const label = person ? `${init} — ${person.name}` : init;
-        return `<option value="${escapeHtml(init)}">${escapeHtml(label)}</option>`;
-      })
-      .join("");
-  dom.filterOwner.value = owners.includes(prevOwner) ? prevOwner : "all";
-  if (dom.filterOwner.value !== prevOwner) state.owner = "all";
 }
 
 function syncControlsUI() {
@@ -199,22 +298,36 @@ function syncControlsUI() {
     btn.classList.toggle("is-active", btn.dataset.quick === state.quick);
   });
 
-  dom.filterClient.value = state.client;
-  dom.filterStatus.value = state.status;
-  dom.filterPriority.value = state.priority;
-  dom.filterOwner.value = state.owner;
-  dom.sortSelect.value = state.sort;
   dom.toggleDoneVisibility.textContent = state.showDone ? "Hide completed" : "Show completed";
   dom.clearClientCard.hidden = state.client === "all";
 }
 
-function render() {
+function showSkeletons() {
+  const sk = renderSkeletons();
+  dom.metricsStrip.innerHTML = sk.metrics;
+  dom.attentionList.innerHTML = sk.attention;
+  dom.clientGrid.innerHTML = sk.clients;
+  dom.workRows.innerHTML = sk.rows;
+}
+
+function runMetricCounters() {
+  dom.metricsStrip.querySelectorAll("[data-count-key]").forEach((el) => {
+    const from = Number(el.dataset.from);
+    const to = Number(el.dataset.to);
+    animateCount(el, from, to, 440);
+  });
+}
+
+function render({ animateLayout = false } = {}) {
+  const prevRowRects = animateLayout ? capturePositions(dom.workRows, "tr[data-job-id]") : null;
+  const prevCardRects = animateLayout ? capturePositions(dom.mobileCards, ".job-card[data-job-id]") : null;
+
   const items = getActiveItems();
   const metrics = computeMetrics(items, state.today);
   const clients = computeClientHealth(items, state.today, state.clientBrands);
   const attentionItems = getAttentionItems(items, state.today);
 
-  populateSelectOptions(items);
+  syncDropdowns(items);
   syncControlsUI();
 
   // Header & Date context
@@ -223,10 +336,10 @@ function render() {
 
   if (state.datasetMode === "overloaded") {
     dom.modeBadge.hidden = false;
-    dom.modeBadge.textContent = "5× Overloaded Preview · 250 jobs";
+    dom.modeBadge.textContent = "5× Overloaded · 250 jobs";
   } else if (state.datasetMode === "empty") {
     dom.modeBadge.hidden = false;
-    dom.modeBadge.textContent = "Empty State Preview";
+    dom.modeBadge.textContent = "Empty State";
   } else {
     dom.modeBadge.hidden = true;
   }
@@ -235,27 +348,30 @@ function render() {
     ? `${metrics.active} active · ${metrics.done} completed across ${clients.length} clients (${metrics.total} total)`
     : "0 items loaded in the current workspace preview";
 
-  // Sidebar Counts & Clients
+  // Sidebar Counts, Clients & Gliding Indicator
   dom.navCountAll.textContent = metrics.total;
   dom.navCountAttention.textContent = metrics.attention;
   dom.navCountPreprod.textContent = metrics.preprod;
   dom.navCountPost.textContent = metrics.post;
   dom.clientLinks.innerHTML = renderSidebarClients(clients, state.client);
+  requestAnimationFrame(() => updateNavIndicator(dom.sidebarNav, dom.navIndicator));
 
-  // Metrics Strip
-  dom.metricsStrip.innerHTML = renderMetricsStrip(metrics, state, state.today);
+  // Metrics Strip with Smooth Number Counting
+  const prevMetrics = state.prevMetrics || { total: 0, active: 0, done: 0, overdue: 0, blocked: 0, dueToday: 0, dueNextThreeDays: 0, urgentActive: 0, completionPct: 0 };
+  dom.metricsStrip.innerHTML = renderMetricsStrip(metrics, state, state.today, prevMetrics);
+  runMetricCounters();
+  state.prevMetrics = metrics;
 
-  // Attention & Client sections (hide in pure 0-item empty mode so empty state takes focus)
+  // Triage & Client Risk (hidden in 0-item empty mode)
   const hasData = items.length > 0;
-  dom.attentionSection.hidden = !hasData;
-  dom.clientsSection.hidden = !hasData;
+  dom.triageLayout.hidden = !hasData;
 
   if (hasData) {
     dom.attentionSummary.textContent = `${attentionItems.length} overdue or blocked`;
-    if (attentionItems.length > 6) {
+    if (attentionItems.length > 5) {
       dom.toggleAttentionAll.hidden = false;
       dom.toggleAttentionAll.textContent = state.showAllAttention
-        ? "Show top 6"
+        ? "Show top 5"
         : `Show all ${attentionItems.length}`;
     } else {
       dom.toggleAttentionAll.hidden = true;
@@ -318,6 +434,11 @@ function render() {
     dom.workRows.innerHTML = renderDesktopRows(visibleItems, state.today, state.peopleByInitials, state.selectedJobId);
     dom.mobileCards.innerHTML = renderMobileCards(visibleItems, state.today, state.peopleByInitials);
 
+    if (animateLayout) {
+      playFlip(dom.workRows, prevRowRects, "tr[data-job-id]");
+      playFlip(dom.mobileCards, prevCardRects, ".job-card[data-job-id]");
+    }
+
     if (filtered.length > visibleItems.length) {
       const remaining = filtered.length - visibleItems.length;
       dom.paginationBar.hidden = false;
@@ -339,7 +460,7 @@ function render() {
     }
   }
 
-  // Refresh open Detail Drawer if selected job still exists in current dataset
+  // Refresh open Detail Drawer if selected job still exists
   if (state.selectedJobId) {
     const selectedItem = items.find((i) => i.id === state.selectedJobId);
     if (selectedItem) {
@@ -362,29 +483,29 @@ function openDetailDrawer(jobId) {
 
   state.selectedJobId = jobId;
   dom.detailContent.innerHTML = renderDetailDrawer(item, items, state.today, state.peopleByInitials);
-  dom.detailDrawer.hidden = false;
+  dom.detailDrawer.classList.add("is-open");
   dom.detailDrawer.setAttribute("aria-hidden", "false");
-  dom.detailScrim.hidden = false;
+  dom.detailScrim.classList.add("is-open");
   render();
 }
 
 function closeDetailDrawer() {
   state.selectedJobId = null;
-  dom.detailDrawer.hidden = true;
+  dom.detailDrawer.classList.remove("is-open");
   dom.detailDrawer.setAttribute("aria-hidden", "true");
-  dom.detailScrim.hidden = true;
+  dom.detailScrim.classList.remove("is-open");
   render();
 }
 
 function openMobileSidebar() {
   dom.sidebar.classList.add("is-open");
-  dom.navScrim.hidden = false;
+  dom.navScrim.classList.add("is-open");
   dom.sidebarOpen.setAttribute("aria-expanded", "true");
 }
 
 function closeMobileSidebar() {
   dom.sidebar.classList.remove("is-open");
-  dom.navScrim.hidden = true;
+  dom.navScrim.classList.remove("is-open");
   dom.sidebarOpen.setAttribute("aria-expanded", "false");
 }
 
@@ -398,6 +519,8 @@ function syncThemeLabel() {
 function toggleTheme() {
   const current = document.documentElement.getAttribute("data-theme") || "light";
   const next = current === "dark" ? "light" : "dark";
+
+  document.documentElement.classList.add("is-theme-transitioning");
   document.documentElement.setAttribute("data-theme", next);
   try {
     localStorage.setItem("wyrd-theme", next);
@@ -405,39 +528,75 @@ function toggleTheme() {
     // Ignore storage restriction errors
   }
   syncThemeLabel();
+
+  setTimeout(() => {
+    document.documentElement.classList.remove("is-theme-transitioning");
+  }, 260);
 }
 
 function setDatasetMode(mode) {
+  if (state.datasetMode === mode) return;
   state.datasetMode = mode;
   state.pageSizeLimit = PAGE_SIZE;
   state.showAllAttention = false;
   if (mode === "empty") {
-    state.selectedJobId = null;
+    closeDetailDrawer();
   }
-  render();
+
+  dom.main.classList.remove("is-mode-switching");
+  void dom.main.offsetWidth;
+  dom.main.classList.add("is-mode-switching");
+  render({ animateLayout: false });
 }
 
 function bindEvents() {
-  // Theme toggles (desktop & mobile)
   document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
     btn.addEventListener("click", toggleTheme);
   });
 
-  // Mobile sidebar
   dom.sidebarOpen.addEventListener("click", openMobileSidebar);
   dom.sidebarClose.addEventListener("click", closeMobileSidebar);
   dom.navScrim.addEventListener("click", closeMobileSidebar);
+
+  dom.cmdkTrigger.addEventListener("click", () => cmdk?.open());
+  dom.cmdkTriggerMobile.addEventListener("click", () => cmdk?.open());
 
   dom.brandReset.addEventListener("click", (e) => {
     e.preventDefault();
     state.datasetMode = "normal";
     resetAllFilters();
     closeMobileSidebar();
-    render();
+    render({ animateLayout: true });
   });
 
-  // Dataset mode buttons
+  window.addEventListener("resize", () => {
+    updateNavIndicator(dom.sidebarNav, dom.navIndicator);
+  });
+
   document.addEventListener("click", (e) => {
+    // Custom animated dropdowns
+    const triggerBtn = e.target.closest(".dropdown__trigger");
+    if (triggerBtn) {
+      const dropdown = triggerBtn.closest("[data-dropdown]");
+      if (dropdown) toggleDropdown(dropdown.dataset.dropdown);
+      return;
+    }
+
+    const optionBtn = e.target.closest("[data-dropdown-key]");
+    if (optionBtn) {
+      const key = optionBtn.dataset.dropdownKey;
+      const val = optionBtn.dataset.dropdownValue;
+      state[key] = val;
+      if (key !== "sort") state.pageSizeLimit = PAGE_SIZE;
+      closeAllDropdowns();
+      render({ animateLayout: true });
+      return;
+    }
+
+    if (!e.target.closest("[data-dropdown]") && openDropdownKey) {
+      closeAllDropdowns();
+    }
+
     const modeBtn = e.target.closest("[data-dataset-mode]");
     if (modeBtn) {
       setDatasetMode(modeBtn.dataset.datasetMode);
@@ -451,7 +610,7 @@ function bindEvents() {
       state.client = "all";
       state.pageSizeLimit = PAGE_SIZE;
       closeMobileSidebar();
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -462,7 +621,7 @@ function bindEvents() {
       state.view = "all";
       state.pageSizeLimit = PAGE_SIZE;
       closeMobileSidebar();
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -471,7 +630,7 @@ function bindEvents() {
       const targetClient = clientCard.dataset.clientCard;
       state.client = state.client === targetClient ? "all" : targetClient;
       state.pageSizeLimit = PAGE_SIZE;
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -486,7 +645,7 @@ function bindEvents() {
         if (state.status === "done") state.status = "all";
       }
       state.pageSizeLimit = PAGE_SIZE;
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -495,7 +654,7 @@ function bindEvents() {
       const q = quickBtn.dataset.quick;
       state.quick = state.quick === q && q !== "all" ? "all" : q;
       state.pageSizeLimit = PAGE_SIZE;
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -511,7 +670,7 @@ function bindEvents() {
         state[key] = "all";
       }
       state.pageSizeLimit = PAGE_SIZE;
-      render();
+      render({ animateLayout: true });
       return;
     }
 
@@ -522,7 +681,7 @@ function bindEvents() {
       else if (act === "load-overloaded") setDatasetMode("overloaded");
       else if (act === "clear-filters") {
         resetAllFilters();
-        render();
+        render({ animateLayout: true });
       }
       return;
     }
@@ -533,7 +692,7 @@ function bindEvents() {
       if (act === "more") state.pageSizeLimit += PAGE_SIZE;
       else if (act === "all") state.pageSizeLimit = Number.MAX_SAFE_INTEGER;
       else if (act === "collapse") state.pageSizeLimit = PAGE_SIZE;
-      render();
+      render({ animateLayout: false });
       return;
     }
 
@@ -553,6 +712,7 @@ function bindEvents() {
       state.client = detailClient.dataset.detailFilterClient;
       state.pageSizeLimit = PAGE_SIZE;
       closeDetailDrawer();
+      render({ animateLayout: true });
       return;
     }
 
@@ -561,6 +721,7 @@ function bindEvents() {
       state.owner = detailOwner.dataset.detailFilterOwner;
       state.pageSizeLimit = PAGE_SIZE;
       closeDetailDrawer();
+      render({ animateLayout: true });
       return;
     }
 
@@ -576,7 +737,7 @@ function bindEvents() {
     }
   });
 
-  // Keyboard support for table rows & shortcuts
+  // Keyboard interactions: Cmd/Ctrl+K, /, Escape, Enter on rows
   dom.workRows.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       const row = e.target.closest("[data-job-id]");
@@ -587,13 +748,48 @@ function bindEvents() {
     }
   });
 
+  // Keyboard navigation inside custom filter dropdowns
   document.addEventListener("keydown", (e) => {
+    if (!openDropdownKey) return;
+    const dropdown = document.querySelector(`[data-dropdown="${openDropdownKey}"]`);
+    if (!dropdown) return;
+    const options = [...dropdown.querySelectorAll(".dropdown__option")];
+    if (!options.length) return;
+
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const idx = options.indexOf(document.activeElement);
+      const nextIdx =
+        e.key === "ArrowDown"
+          ? (idx + 1) % options.length
+          : (idx - 1 + options.length) % options.length;
+      options[nextIdx].focus();
+    } else if (e.key === "Enter" && document.activeElement?.matches("[data-dropdown-key]")) {
+      e.preventDefault();
+      document.activeElement.click();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (cmdk?.isOpen()) cmdk.close();
+      else cmdk?.open();
+      return;
+    }
+
     if (e.key === "Escape") {
-      if (state.selectedJobId) closeDetailDrawer();
+      if (openDropdownKey) closeAllDropdowns();
+      else if (cmdk?.isOpen()) cmdk.close();
+      else if (state.selectedJobId) closeDetailDrawer();
       else if (dom.sidebar.classList.contains("is-open")) closeMobileSidebar();
-    } else if (
+      return;
+    }
+
+    if (
       e.key === "/" &&
       document.activeElement !== dom.searchInput &&
+      !cmdk?.isOpen() &&
       !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
     ) {
       e.preventDefault();
@@ -601,56 +797,26 @@ function bindEvents() {
     }
   });
 
-  // Inputs & Selects
   dom.searchInput.addEventListener("input", (e) => {
     state.search = e.target.value;
     state.pageSizeLimit = PAGE_SIZE;
-    render();
-  });
-
-  dom.filterClient.addEventListener("change", (e) => {
-    state.client = e.target.value;
-    state.pageSizeLimit = PAGE_SIZE;
-    render();
-  });
-
-  dom.filterStatus.addEventListener("change", (e) => {
-    state.status = e.target.value;
-    state.pageSizeLimit = PAGE_SIZE;
-    render();
-  });
-
-  dom.filterPriority.addEventListener("change", (e) => {
-    state.priority = e.target.value;
-    state.pageSizeLimit = PAGE_SIZE;
-    render();
-  });
-
-  dom.filterOwner.addEventListener("change", (e) => {
-    state.owner = e.target.value;
-    state.pageSizeLimit = PAGE_SIZE;
-    render();
-  });
-
-  dom.sortSelect.addEventListener("change", (e) => {
-    state.sort = e.target.value;
-    render();
+    render({ animateLayout: true });
   });
 
   dom.clearFilters.addEventListener("click", () => {
     resetAllFilters();
-    render();
+    render({ animateLayout: true });
   });
 
   dom.clearClientCard.addEventListener("click", () => {
     state.client = "all";
     state.pageSizeLimit = PAGE_SIZE;
-    render();
+    render({ animateLayout: true });
   });
 
   dom.toggleDoneVisibility.addEventListener("click", () => {
     state.showDone = !state.showDone;
-    render();
+    render({ animateLayout: true });
   });
 
   dom.toggleAttentionAll.addEventListener("click", () => {
@@ -668,6 +834,8 @@ function bindEvents() {
 
 async function init() {
   dom.errorBanner.hidden = true;
+  showSkeletons();
+
   try {
     const data = await loadStudioData();
     state.today = data.today;
@@ -676,12 +844,42 @@ async function init() {
     state.peopleByInitials = data.peopleByInitials;
     state.clientBrands = data.clientBrands;
 
-    // Optional URL parameter support (?state=overloaded or ?state=empty)
     const params = new URLSearchParams(window.location.search);
     const urlState = params.get("state");
     if (urlState === "overloaded" || urlState === "empty" || urlState === "normal") {
       state.datasetMode = urlState;
     }
+
+    cmdk = createCommandPalette({
+      backdropEl: dom.cmdkBackdrop,
+      dialogEl: dom.cmdkDialog,
+      inputEl: dom.cmdkInput,
+      listEl: dom.cmdkList,
+      getItems: getActiveItems,
+      getClients: () => computeClientHealth(getActiveItems(), state.today, state.clientBrands),
+      onSelectJob: (jobId) => openDetailDrawer(jobId),
+      onRunAction: (action) => {
+        if (action.kind === "view") {
+          state.view = action.value;
+          state.client = "all";
+        } else if (action.kind === "quick") {
+          state.quick = action.value;
+        } else if (action.kind === "client") {
+          state.client = action.value;
+          state.view = "all";
+        } else if (action.kind === "mode") {
+          setDatasetMode(action.value);
+          return;
+        } else if (action.kind === "theme") {
+          toggleTheme();
+          return;
+        } else if (action.kind === "clear") {
+          resetAllFilters();
+        }
+        state.pageSizeLimit = PAGE_SIZE;
+        render({ animateLayout: true });
+      },
+    });
 
     render();
   } catch (err) {

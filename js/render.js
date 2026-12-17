@@ -1,4 +1,4 @@
-// Pure HTML template renderers with XSS-safe escaping and inline Lucide SVG icons.
+// Pure HTML template renderers with XSS-safe escaping, loading skeletons, and animated SVG illustrations.
 
 import {
   STATUS_META,
@@ -29,10 +29,32 @@ const ICONS = {
   done: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
   urgent: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
   high: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`,
-  inbox: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>`,
-  searchOff: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/></svg>`,
   close: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
 };
+
+function renderEmptyIllustration(mode) {
+  if (mode === "empty") {
+    return `
+      <svg class="empty-illustration" viewBox="0 0 96 76" fill="none" aria-hidden="true">
+        <rect x="14" y="20" width="68" height="44" rx="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>
+        <path class="empty-illustration__stroke" d="M14 44h19l6 8h18l6-8h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="empty-illustration__float">
+          <rect x="30" y="9" width="36" height="22" rx="4" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="37" y1="17" x2="59" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.65"/>
+          <line x1="37" y1="23" x2="51" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.35"/>
+        </g>
+      </svg>`;
+  }
+
+  return `
+    <svg class="empty-illustration" viewBox="0 0 96 76" fill="none" aria-hidden="true">
+      <g class="empty-illustration__float">
+        <circle cx="43" cy="34" r="18" stroke="currentColor" stroke-width="1.6"/>
+        <path class="empty-illustration__stroke" d="m56 47 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path class="empty-illustration__stroke" d="m37 28 12 12M49 28 37 40" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+}
 
 export function renderStatusBadge(status) {
   const label = STATUS_META[status]?.label || status;
@@ -56,14 +78,60 @@ export function renderOwnerBadges(owners, peopleByInitials) {
     .map((init) => {
       const person = peopleByInitials.get(init);
       const title = person ? `${person.name} (${person.role})` : init;
-      return `<span class="owner-avatar" title="${escapeHtml(title)}">${escapeHtml(init)}</span>`;
+      return `<span class="owner-avatar" data-tooltip="${escapeHtml(title)}">${escapeHtml(init)}</span>`;
     })
     .join("");
 }
 
+export function renderSkeletons() {
+  return {
+    metrics: Array.from({ length: 4 })
+      .map(
+        () => `
+      <div class="metric-cell">
+        <div class="skeleton-block" style="width:68px;height:11px"></div>
+        <div class="skeleton-block" style="width:52px;height:28px;margin-top:4px"></div>
+        <div class="skeleton-block" style="width:110px;height:12px;margin-top:4px"></div>
+      </div>`
+      )
+      .join(""),
+    attention: Array.from({ length: 4 })
+      .map(
+        () => `
+      <div class="attention-card" style="border-left-color:var(--border)">
+        <div class="skeleton-block" style="width:140px;height:18px"></div>
+        <div class="skeleton-block" style="width:82%;height:15px"></div>
+        <div class="skeleton-block" style="width:54%;height:12px"></div>
+      </div>`
+      )
+      .join(""),
+    clients: Array.from({ length: 5 })
+      .map(
+        () => `
+      <div class="client-card">
+        <div class="skeleton-block" style="width:120px;height:16px"></div>
+        <div class="skeleton-block" style="width:160px;height:12px"></div>
+        <div class="skeleton-block" style="width:100%;height:4px"></div>
+      </div>`
+      )
+      .join(""),
+    rows: Array.from({ length: 6 })
+      .map(
+        () => `
+      <tr><td colspan="6" style="padding:0"><div class="skeleton-row">
+        <div class="skeleton-block" style="height:16px"></div>
+        <div class="skeleton-block" style="height:16px"></div>
+        <div class="skeleton-block" style="height:16px"></div>
+        <div class="skeleton-block" style="height:16px"></div>
+      </div></td></tr>`
+      )
+      .join(""),
+  };
+}
+
 export function renderSidebarClients(clients, selectedClient) {
   if (!clients.length) {
-    return `<p class="section__meta" style="padding: 4px 8px;">No clients loaded</p>`;
+    return `<p class="section__meta" style="padding: 4px 10px;">No clients loaded</p>`;
   }
 
   return clients
@@ -79,38 +147,32 @@ export function renderSidebarClients(clients, selectedClient) {
     .join("");
 }
 
-export function renderMetricsStrip(metrics, state, today) {
+export function renderMetricsStrip(metrics, state, today, prevMetrics) {
   const todayLabel = formatShortDate(today);
+  const p = prevMetrics || metrics;
+
   return `
     <button type="button" class="metric-cell metric-cell--danger ${state.quick === "overdue" ? "is-active" : ""}" data-metric-action="overdue">
-      <span class="metric-cell__top">
-        <span class="metric-cell__label">Overdue</span>
-      </span>
-      <span class="metric-cell__value">${metrics.overdue}</span>
+      <span class="metric-cell__label">Overdue</span>
+      <span class="metric-cell__value" data-count-key="overdue" data-from="${p.overdue}" data-to="${metrics.overdue}">${p.overdue}</span>
       <span class="metric-cell__hint">${metrics.overdue > 0 ? `Past due before ${escapeHtml(todayLabel)}` : "No overdue jobs"}</span>
     </button>
 
     <button type="button" class="metric-cell metric-cell--blocked ${state.quick === "blocked" ? "is-active" : ""}" data-metric-action="blocked">
-      <span class="metric-cell__top">
-        <span class="metric-cell__label">Blocked</span>
-      </span>
-      <span class="metric-cell__value">${metrics.blocked}</span>
+      <span class="metric-cell__label">Blocked</span>
+      <span class="metric-cell__value" data-count-key="blocked" data-from="${p.blocked}" data-to="${metrics.blocked}">${p.blocked}</span>
       <span class="metric-cell__hint">${metrics.blocked > 0 ? "Needs unblocking" : "No blocked jobs"}</span>
     </button>
 
     <button type="button" class="metric-cell ${state.quick === "due_soon" ? "is-active" : ""}" data-metric-action="due_soon">
-      <span class="metric-cell__top">
-        <span class="metric-cell__label">Due today &amp; 3d</span>
-      </span>
-      <span class="metric-cell__value">${metrics.dueNextThreeDays}</span>
+      <span class="metric-cell__label">Due today &amp; 3d</span>
+      <span class="metric-cell__value" data-count-key="dueNextThreeDays" data-from="${p.dueNextThreeDays}" data-to="${metrics.dueNextThreeDays}">${p.dueNextThreeDays}</span>
       <span class="metric-cell__hint">${metrics.dueToday} due today · ${metrics.urgentActive} urgent active</span>
     </button>
 
     <button type="button" class="metric-cell ${state.status === "done" ? "is-active" : ""}" data-metric-action="done">
-      <span class="metric-cell__top">
-        <span class="metric-cell__label">Completed</span>
-      </span>
-      <span class="metric-cell__value">${metrics.done}<span style="font-size:15px;color:var(--ink-muted)">/${metrics.total}</span></span>
+      <span class="metric-cell__label">Completed</span>
+      <span class="metric-cell__value"><span data-count-key="done" data-from="${p.done}" data-to="${metrics.done}">${p.done}</span><span style="font-size:15px;color:var(--ink-muted)">/${metrics.total}</span></span>
       <span class="metric-cell__hint">${metrics.completionPct}% done · ${metrics.active} active</span>
       <span class="metric-progress" aria-hidden="true">
         <span class="metric-progress__fill" style="width:${metrics.completionPct}%"></span>
@@ -128,7 +190,7 @@ export function renderAttentionCards(attentionItems, today, peopleByInitials, sh
       </div>`;
   }
 
-  const visible = showAll ? attentionItems : attentionItems.slice(0, 6);
+  const visible = showAll ? attentionItems : attentionItems.slice(0, 5);
 
   return visible
     .map((item) => {
@@ -163,7 +225,10 @@ export function renderAttentionCards(attentionItems, today, peopleByInitials, sh
               <span aria-hidden="true">·</span>
               <span>${escapeHtml(item.type)}</span>
             </span>
-            <span class="attention-card__owners" title="${escapeHtml(ownerNames)}">${escapeHtml(item.owners.join(" · "))} · ${escapeHtml(formatShortDate(item.due))}</span>
+            <span class="attention-card__owners" title="${escapeHtml(ownerNames)}">
+              <span>${escapeHtml(item.owners.join(" · "))} · ${escapeHtml(formatShortDate(item.due))}</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </span>
           </div>
         </button>`;
     })
@@ -191,7 +256,7 @@ export function renderClientGrid(clients, selectedClient) {
         <button type="button" class="client-card ${selected}" data-client-card="${escapeHtml(c.name)}" aria-pressed="${selected ? "true" : "false"}">
           <div class="client-card__head">
             <div style="min-width:0">
-              <div class="client-card__name">${escapeHtml(c.name)}</div>
+              <div class="client-card__name">${escapeHtml(c.name)} <span class="card-arrow" aria-hidden="true">→</span></div>
               <div class="client-card__brands">${escapeHtml(c.brands.join(", "))}</div>
             </div>
             <span class="risk-pill ${riskMod}">${escapeHtml(riskLabel)}</span>
@@ -300,7 +365,7 @@ export function renderMobileCards(items, today, peopleByInitials) {
 export function renderEmptyState({ datasetMode, activeFilterLabels }) {
   if (datasetMode === "empty") {
     return `
-      <div class="empty-state__icon">${ICONS.inbox}</div>
+      ${renderEmptyIllustration("empty")}
       <h3>No jobs in the studio queue</h3>
       <p>You are previewing the empty workspace state (0 items). Switch back to the 50-item studio dataset or test the 250-item overloaded view.</p>
       <div class="empty-state__actions">
@@ -314,7 +379,7 @@ export function renderEmptyState({ datasetMode, activeFilterLabels }) {
     : "Your current view has no matching jobs.";
 
   return `
-    <div class="empty-state__icon">${ICONS.searchOff}</div>
+    ${renderEmptyIllustration("filtered")}
     <h3>No matching jobs found</h3>
     <p>${escapeHtml(filterSummary)} Clear filters or broaden your search to see studio work again.</p>
     <div class="empty-state__actions">
@@ -367,7 +432,7 @@ export function renderDetailDrawer(item, allItems, today, peopleByInitials) {
         <span class="detail-head__id">${escapeHtml(item.id)} · ${escapeHtml(item.type)}</span>
         <h2 class="detail-title">${escapeHtml(item.title)}</h2>
       </div>
-      <button type="button" class="icon-btn" id="detail-close" aria-label="Close job details">
+      <button type="button" class="icon-btn" id="detail-close" aria-label="Close job details" data-tooltip="Close (Esc)">
         ${ICONS.close}
       </button>
     </div>

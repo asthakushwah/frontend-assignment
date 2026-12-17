@@ -22,9 +22,9 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Mobile backdrop -->
-    <div class="scrim" id="nav-scrim" hidden></div>
-    <div class="scrim scrim--drawer" id="detail-scrim" hidden></div>
+    <!-- Animated Scrims -->
+    <div class="scrim" id="nav-scrim" aria-hidden="true"></div>
+    <div class="scrim scrim--drawer" id="detail-scrim" aria-hidden="true"></div>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
@@ -33,15 +33,17 @@
           <span class="brand__mark" aria-hidden="true">W</span>
           <span class="brand__text">
             <span class="brand__name">Wyrd Studio</span>
-            <span class="brand__sub">Production</span>
+            <span class="brand__sub">10:00 AM Dispatch</span>
           </span>
         </a>
-        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close navigation">
+        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close navigation" data-tooltip="Close navigation">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <nav class="sidebar__nav">
+      <nav class="sidebar__nav" id="sidebar-nav">
+        <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
+
         <div class="nav-group">
           <p class="nav-label">Views</p>
           <button class="nav-link is-active" type="button" data-view="all">
@@ -82,22 +84,27 @@
     <div class="workspace">
       <!-- Mobile top bar -->
       <div class="mobile-bar">
-        <button class="icon-btn" id="sidebar-open" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+        <button class="icon-btn" id="sidebar-open" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-tooltip="Menu">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
         </button>
         <span class="mobile-bar__title">All work</span>
-        <button class="icon-btn theme-toggle-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
+        <div class="mobile-bar__actions">
+          <button class="icon-btn cmdk-mobile-btn" id="cmdk-trigger-mobile" type="button" aria-label="Open command palette" data-tooltip="Command palette">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          </button>
+          <button class="icon-btn theme-toggle-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme" data-tooltip="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
       </div>
 
       <main class="main" id="main-content">
-        <!-- Page Header -->
-        <header class="page-head">
+        <!-- Editorial Page Header -->
+        <header class="page-head animate-in" style="--stagger: 0">
           <div class="page-head__left">
             <div class="page-head__meta">
-              <span class="eyebrow">Production Tracker</span>
+              <span class="eyebrow">Production Dispatch</span>
               <span class="meta-dot" aria-hidden="true"></span>
               <time class="today-pill" id="today-date">Loading date…</time>
               <span class="mode-badge" id="mode-badge" hidden></span>
@@ -107,12 +114,19 @@
           </div>
 
           <div class="page-head__controls">
+            <button type="button" class="cmdk-trigger" id="cmdk-trigger" aria-label="Open command palette" data-tooltip="Quick jump & actions">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Command</span>
+              <kbd>⌘K</kbd>
+            </button>
+
             <div class="state-switcher state-switcher--inline" role="group" aria-label="Preview dataset state">
               <button type="button" class="state-btn is-active" data-dataset-mode="normal">Normal (50)</button>
               <button type="button" class="state-btn" data-dataset-mode="overloaded">Overloaded (250)</button>
               <button type="button" class="state-btn" data-dataset-mode="empty">Empty (0)</button>
             </div>
-            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+
+            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-tooltip="Switch light or dark theme">
               <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
               <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
               <span class="theme-btn__label" id="theme-label">Dark</span>
@@ -130,43 +144,46 @@
         </section>
 
         <!-- Compact Overview Metrics Strip -->
-        <section class="metrics-strip" id="metrics-strip" aria-label="Work summary metrics"></section>
+        <section class="metrics-strip animate-in" id="metrics-strip" style="--stagger: 1" aria-label="Work summary metrics"></section>
 
-        <!-- Question 1: What needs my attention right now? -->
-        <section class="section attention-section" id="attention-section" aria-labelledby="attention-heading">
-          <div class="section__head">
-            <div>
-              <p class="section__kicker">Immediate triage</p>
-              <h2 class="section__title" id="attention-heading">Needs attention now</h2>
+        <!-- Asymmetric Editorial Triage & Client Risk Grid (Q1 + Q3) -->
+        <div class="triage-layout" id="triage-layout">
+          <!-- Question 1: What needs my attention right now? -->
+          <section class="section attention-section animate-in" id="attention-section" style="--stagger: 2" aria-labelledby="attention-heading">
+            <div class="section__head">
+              <div>
+                <p class="section__kicker">01 · Immediate triage</p>
+                <h2 class="section__title" id="attention-heading">Needs attention now</h2>
+              </div>
+              <div class="section__actions">
+                <span class="section__meta" id="attention-summary"></span>
+                <button type="button" class="text-btn" id="toggle-attention-all" hidden></button>
+              </div>
             </div>
-            <div class="section__actions">
-              <span class="section__meta" id="attention-summary"></span>
-              <button type="button" class="text-btn" id="toggle-attention-all" hidden></button>
-            </div>
-          </div>
-          <div class="attention-grid" id="attention-list"></div>
-        </section>
+            <div class="attention-grid" id="attention-list"></div>
+          </section>
 
-        <!-- Question 3: Which clients have the most work at risk? -->
-        <section class="section clients-section" id="clients-section" aria-labelledby="clients-heading">
-          <div class="section__head">
-            <div>
-              <p class="section__kicker">Risk by account</p>
-              <h2 class="section__title" id="clients-heading">Client workload &amp; risk</h2>
+          <!-- Question 3: Which clients have the most work at risk? -->
+          <section class="section clients-section animate-in" id="clients-section" style="--stagger: 3" aria-labelledby="clients-heading">
+            <div class="section__head">
+              <div>
+                <p class="section__kicker">02 · Risk by account</p>
+                <h2 class="section__title" id="clients-heading">Client workload &amp; risk</h2>
+              </div>
+              <div class="section__actions">
+                <span class="section__meta">Select to filter</span>
+                <button type="button" class="text-btn" id="clear-client-card" hidden>All clients</button>
+              </div>
             </div>
-            <div class="section__actions">
-              <span class="section__meta">Click a client to filter the queue</span>
-              <button type="button" class="text-btn" id="clear-client-card" hidden>Show all clients</button>
-            </div>
-          </div>
-          <div class="client-grid" id="client-grid"></div>
-        </section>
+            <div class="client-grid" id="client-grid"></div>
+          </section>
+        </div>
 
         <!-- Question 2: What should I work on next? -->
-        <section class="section queue-section" id="queue-section" aria-labelledby="queue-heading">
+        <section class="section queue-section animate-in" id="queue-section" style="--stagger: 4" aria-labelledby="queue-heading">
           <div class="section__head">
             <div>
-              <p class="section__kicker">Prioritized queue</p>
+              <p class="section__kicker">03 · Prioritized schedule</p>
               <h2 class="section__title" id="queue-heading">Work queue</h2>
             </div>
             <div class="section__actions">
@@ -208,53 +225,50 @@
               </div>
 
               <div class="select-row">
-                <label class="select-wrap">
-                  <span class="select-wrap__label">Client</span>
-                  <select id="filter-client" aria-label="Filter by client">
-                    <option value="all">All clients</option>
-                  </select>
-                </label>
+                <div class="dropdown" data-dropdown="client">
+                  <span class="dropdown__label">Client</span>
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown__value">All clients</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" aria-label="Filter by client"></div>
+                </div>
 
-                <label class="select-wrap">
-                  <span class="select-wrap__label">Status</span>
-                  <select id="filter-status" aria-label="Filter by status">
-                    <option value="all">All statuses</option>
-                    <option value="todo">To do</option>
-                    <option value="in_progress">In progress</option>
-                    <option value="client_review">Client review</option>
-                    <option value="blocked">Blocked</option>
-                    <option value="done">Done</option>
-                  </select>
-                </label>
+                <div class="dropdown" data-dropdown="status">
+                  <span class="dropdown__label">Status</span>
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown__value">All statuses</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" aria-label="Filter by status"></div>
+                </div>
 
-                <label class="select-wrap">
-                  <span class="select-wrap__label">Priority</span>
-                  <select id="filter-priority" aria-label="Filter by priority">
-                    <option value="all">All priorities</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="high">High</option>
-                    <option value="normal">Normal</option>
-                    <option value="low">Low</option>
-                  </select>
-                </label>
+                <div class="dropdown" data-dropdown="priority">
+                  <span class="dropdown__label">Priority</span>
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown__value">All priorities</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" aria-label="Filter by priority"></div>
+                </div>
 
-                <label class="select-wrap">
-                  <span class="select-wrap__label">Owner</span>
-                  <select id="filter-owner" aria-label="Filter by owner">
-                    <option value="all">All owners</option>
-                  </select>
-                </label>
+                <div class="dropdown" data-dropdown="owner">
+                  <span class="dropdown__label">Owner</span>
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown__value">All owners</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" aria-label="Filter by owner"></div>
+                </div>
 
-                <label class="select-wrap">
-                  <span class="select-wrap__label">Sort</span>
-                  <select id="sort-select" aria-label="Sort jobs">
-                    <option value="smart">Next up (priority &amp; due)</option>
-                    <option value="due_asc">Due date (earliest first)</option>
-                    <option value="due_desc">Due date (latest first)</option>
-                    <option value="priority_desc">Priority (urgent → low)</option>
-                    <option value="id_asc">Job ID (WRD-101…)</option>
-                  </select>
-                </label>
+                <div class="dropdown" data-dropdown="sort">
+                  <span class="dropdown__label">Sort</span>
+                  <button type="button" class="dropdown__trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown__value">Next up (priority &amp; due)</span>
+                    <svg class="dropdown__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown__menu" role="listbox" aria-label="Sort jobs"></div>
+                </div>
 
                 <button type="button" class="btn btn--ghost clear-filters-btn" id="clear-filters" hidden>
                   Clear filters
@@ -294,10 +308,21 @@
       </main>
     </div>
 
-    <!-- Job Detail Slide-over Panel -->
-    <aside class="detail-drawer" id="detail-drawer" aria-label="Job details" aria-hidden="true" hidden>
+    <!-- Animated Slide-over Job Detail Panel -->
+    <aside class="detail-drawer" id="detail-drawer" aria-label="Job details" aria-hidden="true">
       <div class="detail-drawer__inner" id="detail-content"></div>
     </aside>
+
+    <!-- Cmd/Ctrl + K Command Palette -->
+    <div class="cmdk-backdrop" id="cmdk-backdrop" aria-hidden="true"></div>
+    <div class="cmdk-dialog" id="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">
+      <div class="cmdk-head">
+        <svg class="cmdk-head__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" class="cmdk-input" id="cmdk-input" placeholder="Jump to a job, filter a client, switch mode, or toggle theme…" autocomplete="off" aria-label="Command palette search">
+        <kbd class="cmdk-esc">Esc</kbd>
+      </div>
+      <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+    </div>
   </div>
 
   <script type="module" src="app.js"></script>
