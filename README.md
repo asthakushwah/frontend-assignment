@@ -1,58 +1,56 @@
-# Frontend assignment: "What do I do first?"
+# Wyrd Studio — "All work" Screen Redesign
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+Redesign of a production studio's **All work** screen (`50` jobs across `5` clients, anchored to `today = "2026-11-20"` in `data/work-items.json`) so someone opening the tracker at 10 AM can understand the state of studio work in under five seconds.
 
-![The starting screen](docs/starting-screen.png)
+## 1. The three questions the dashboard answers
 
-All names, clients and brands in this repo are made up.
+1. **What needs my attention right now?**
+   - Answered immediately by the **Overview metrics strip** (`10` overdue, `4` blocked, `15` due today & within 3 days, `9/50` completed) and the **Needs attention now** triage section at the top of the page.
+   - Overdue and blocked jobs are surfaced with explicit severity indicators (such as `WRD-128`, which is both `blocked` and `4d overdue`, and `WRD-104`, which is both `urgent` and `3d overdue`) instead of being buried inside an ID-sorted table.
 
-## Your task
+2. **What should I work on next?**
+   - Answered by the **Work queue**, which defaults to a priority-and-deadline **Next up** sort order (overdue/blocked items first, then active urgent/due-today jobs, then upcoming deadlines, with completed jobs de-emphasized at the bottom or optionally hidden).
+   - Cumulative search, quick-focus pills, client/status/priority/owner filters, and sorting work together to narrow the queue without losing context.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+3. **Which clients or projects have the most work at risk?**
+   - Answered by **Client workload & risk**, which aggregates active, overdue, blocked, urgent, and completed counts per client and automatically orders accounts by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs appear first). Clicking any client card filters the queue to that account.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## 2. What was removed and why
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+- **Dead placeholder navigation links (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`)**: Removed non-functional `#` links and replaced the production links with real workflow filters (`All work`, `Needs attention`, `Pre-production`, `Post & delivery`) backed by `item.type`.
+- **Redundant 9-column table density on laptop/mobile**: Consolidated `ID`, `Title`, and `Type` into a single scannable `Job` cell and paired `Brand` under `Client` in the desktop table, while switching to stacked job cards below `900px` so no horizontal scrolling is required.
+- **Ambiguous shared status styling**: In the original stylesheet, `in_progress`, `client_review`, and `blocked` shared the same amber diamond styling. Replaced with distinct, color- and icon-coded badges (`Blocked`, `Client review`, `In progress`, `To do`, `Done`) plus an explicit `Overdue` timing badge.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+## 3. What was grouped and why
 
-**Time:** about 5 hours in total. Take up to 5 days.
+- **Immediate triage (`Needs attention now`)**: Grouped overdue and blocked jobs together above the full queue so critical blockers are visible before reading any low-priority or future-dated rows.
+- **Account risk cards (`Client workload & risk`)**: Grouped all jobs by client with proportional progress bars (at-risk, active, completed) and brand subtitles so account leads can spot overloaded or slipping retainers at a glance.
+- **Workflow phases in the sidebar**: Grouped the 11 deliverable `type` values into `Pre-production` (`Shoot Prep`, `Script`, `Storyboard`) and `Post & delivery` (`Offline Cut`, `Online Cut`, `Colour Grade`, `Sound Mix`, `Edit Feedback`, `Thumbnail`, `Caption Copy`, `Final Delivery`).
+- **Cumulative filter controls**: Grouped search, quick pills (`Overdue`, `Due today & next 3d`, `Blocked`, `Urgent & high`), dropdowns (`Client`, `Status`, `Priority`, `Owner`), and sorting into one unified toolbar (collapsible into a filter drawer on mobile).
 
-**AI tools are allowed.** Add a short note on how you used them.
+## 4. What was moved and why
 
-## Run it
+- **Owner full names, roles, and sibling client work → Slide-over job detail panel**: Kept table rows compact by showing owner initials with tooltips inline, and moved resolved owner names/roles (`data/people-and-clients.json`), full schedule details, and other active jobs for the same client into a click-to-open detail drawer.
+- **Completed items visibility**: Moved `done` items to the bottom of the default `Next up` sort and added a `Hide completed` toggle so finished work never competes visually with active deadlines.
+- **Dataset preview states**: Added an explicit `Normal (50)` / `Overloaded (250)` / `Empty (0)` switcher in the header and sidebar footer (also controllable via `?state=overloaded` or `?state=empty`) so all three states can be demonstrated cleanly without altering `data/work-items.json`.
 
-No install needed. From this folder:
+## 5. How to run the application
+
+No build step or package installation is required. From the project root:
 
 ```bash
 python3 -m http.server 8000
 # or: npx serve .
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Then open `http://localhost:8000` in a browser. (Opening `index.html` directly via `file://` will fail to `fetch` the JSON files in `data/`.)
 
-## The data
+## 6. How to preview normal, empty, and overloaded states
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+- **Normal (`50` items)**: Default view (or click `Normal (50)` in the header / sidebar, or open `?state=normal`). Reads directly from `data/work-items.json` and `data/people-and-clients.json`.
+- **Overloaded (`250` items)**: Click `Overloaded (250)` in the header / `5× Load · 250` in the sidebar (or open `?state=overloaded`). Deterministically expands the 50 base records into 250 items with unique IDs (`WRD-101` through `WRD-350`), preserving client/brand/type/owner relationships while spreading wave labels, due dates, statuses, and priorities, with 50-item pagination in the queue. The original `data/work-items.json` is never modified.
+- **Empty (`0` items)**: Click `Empty (0)` (or open `?state=empty`) to see the zero-data state, or combine search/filters that produce zero matches to see the filter-empty state with a one-click `Clear all filters` recovery action.
 
-You may add fields if your design needs them; say which and why.
+## 7. Note on AI tool usage
 
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+AI coding assistance (Antigravity) was used to inspect the starter repository and dataset, design the modular vanilla JS architecture (`js/data.js`, `js/filters.js`, `js/render.js`, `app.js`), author the responsive CSS light/dark token system, and verify the live application across viewports and states in a browser. All dataset counts, overdue rules (`due < today` for non-`done` items), client risk rankings, filter combinations, and UI interactions were reviewed and verified against the unmodified `data/` JSON files.
