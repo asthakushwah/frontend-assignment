@@ -243,8 +243,8 @@ export function renderPriorityRail(attentionItems, today, peopleByInitials, show
             <p class="priority-card__title" style="margin-top:10px">${escapeHtml(item.title)}</p>
           </div>
           <div class="priority-card__foot">
-            <span><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.type)}</span>
-            <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px" title="${escapeHtml(ownerNames)}">
+            <span class="priority-card__client"><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.type)}</span>
+            <span class="priority-card__meta" title="${escapeHtml(ownerNames)}">
               ${escapeHtml(item.owners.join("·"))} · ${escapeHtml(formatShortDate(item.due))}
               <span class="card-arrow" aria-hidden="true">→</span>
             </span>
@@ -274,14 +274,12 @@ export function renderClientGrid(clients, selectedClient) {
       return `
         <button type="button" class="client-card ${selected}" data-client-card="${escapeHtml(c.name)}" aria-pressed="${selected ? "true" : "false"}">
           <div class="client-card__head">
-            <div class="client-id-wrap">
-              <span class="client-monogram" aria-hidden="true">${escapeHtml(getClientMonogram(c.name))}</span>
-              <div style="min-width:0">
-                <div class="client-card__name">${escapeHtml(c.name)} <span class="card-arrow" aria-hidden="true">→</span></div>
-                <div class="client-card__brands">${escapeHtml(c.brands.join(", "))}</div>
-              </div>
-            </div>
+            <span class="client-monogram" aria-hidden="true">${escapeHtml(getClientMonogram(c.name))}</span>
             <span class="risk-pill ${riskMod}">${escapeHtml(riskLabel)}</span>
+          </div>
+          <div>
+            <div class="client-card__name">${escapeHtml(c.name)} <span class="card-arrow" aria-hidden="true">→</span></div>
+            <div class="client-card__brands">${escapeHtml(c.brands.join(", "))}</div>
           </div>
           <div class="client-card__stats">
             ${parts.join(`<span aria-hidden="true">·</span>`)}
