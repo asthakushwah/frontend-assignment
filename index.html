@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All work. · Wyrd Studio</title>
+  <title>All work · Wyrd Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -20,16 +20,14 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Subtle architectural texture overlay -->
   <div class="studio-texture" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <!-- Animated Scrims -->
     <div class="scrim" id="nav-scrim" aria-hidden="true"></div>
     <div class="scrim scrim--drawer" id="detail-scrim" aria-hidden="true"></div>
 
     <!-- Studio Navigation Rail -->
-    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <aside class="sidebar choreo-nav" id="sidebar" aria-label="Workspace navigation">
       <div class="sidebar__head">
         <a href="#" class="brand" id="brand-reset">
           <span class="brand__mark" aria-hidden="true">W</span>
@@ -89,7 +87,7 @@
         <button class="icon-btn" id="sidebar-open" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
         </button>
-        <span class="mobile-bar__title">Wyrd Studio</span>
+        <span class="mobile-bar__title">All work · Wyrd</span>
         <div class="mobile-bar__actions">
           <button class="icon-btn" id="cmdk-trigger-mobile" type="button" aria-label="Open command palette">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -103,12 +101,12 @@
 
       <main class="main" id="main-content">
         <!-- Top Utility Strip -->
-        <div class="topbar animate-in" style="--stagger: 0">
+        <div class="topbar choreo-nav">
           <div class="topbar__left">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span class="eyebrow">Production Dispatch</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
             <time class="today-pill" id="today-date">Loading date…</time>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="eyebrow">All Work Workspace</span>
+            <span class="mode-badge" id="mode-badge" hidden></span>
           </div>
 
           <div class="topbar__right">
@@ -124,7 +122,7 @@
               <button type="button" class="state-btn" data-dataset-mode="empty">Empty (0)</button>
             </div>
 
-            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-tooltip="Toggle light / dark">
+            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-tooltip="Switch light / dark">
               <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
               <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
               <span id="theme-label">Light</span>
@@ -132,17 +130,34 @@
           </div>
         </div>
 
-        <!-- Dramatic Asymmetric Hero Section -->
-        <section class="hero animate-in" style="--stagger: 1" aria-labelledby="page-title">
-          <div class="hero__copy">
-            <span class="mode-badge" id="mode-badge" hidden></span>
-            <h1 class="hero__title" id="page-title">
-              <span class="reveal-mask"><span class="reveal-text" id="hero-heading-text">All work.</span></span>
-            </h1>
-            <p class="hero__summary" id="subtitle">Loading studio workload…</p>
+        <!-- Expressive Kinetic Editorial Hero -->
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero__editorial">
+            <div class="hero__dispatch choreo-dispatch">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span class="hero__dispatch-label">Studio Dispatch · 10:00 AM Briefing</span>
+              <span class="hero__scope-pill" id="hero-scope-pill" hidden></span>
+            </div>
+
+            <div class="hero__headline-block">
+              <h1 class="hero__title" id="page-title">
+                <span class="word-mask"><span class="word-reveal" style="--w: 0">All</span></span>
+                <span class="word-mask"><span class="word-reveal" style="--w: 1">work</span></span><span class="word-mask"><span class="word-reveal word-reveal--italic" style="--w: 2">today.</span></span>
+              </h1>
+
+              <div class="hero__kinetic-wrap choreo-rotator">
+                <div class="rotator" id="hero-rotator" aria-live="polite">Make things move.</div>
+                <svg class="hero__underline" viewBox="0 0 320 16" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="hero__underline-path" d="M3 11.5C78 4 205 2.5 317 9.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <p class="hero__summary choreo-summary" id="subtitle">Loading studio workload…</p>
           </div>
 
-          <div class="hero__metrics" id="metrics-strip" aria-label="Studio work signals"></div>
+          <!-- Open Typographic Metric Ledger (no boxed cards) -->
+          <div class="hero-ledger choreo-ledger" id="metrics-strip" aria-label="Studio work signals"></div>
         </section>
 
         <!-- Error Banner -->
@@ -154,14 +169,14 @@
           <button type="button" class="btn btn--secondary" id="retry-load">Retry</button>
         </section>
 
-        <!-- Q1: Visually Striking Attention Section + Horizontal Priority Queue -->
-        <section class="section attention-section animate-in" id="attention-section" style="--stagger: 2" aria-labelledby="attention-heading">
-          <div class="section__head">
+        <!-- Q1: Immediate Attention & Horizontal Priority Queue -->
+        <section class="section attention-section choreo-priority" id="attention-section" aria-labelledby="attention-heading">
+          <div class="section__head section__head--editorial">
             <div class="section__head-left">
               <span class="section__index">01</span>
               <div>
-                <p class="section__kicker">Immediate attention · Overdue &amp; blocked</p>
-                <h2 class="section__title" id="attention-heading">Priority rail</h2>
+                <p class="section__kicker">Needs attention right now</p>
+                <h2 class="section__title" id="attention-heading">Overdue &amp; blocked <em>triage</em></h2>
               </div>
             </div>
             <div class="section__actions">
@@ -180,14 +195,14 @@
           <div class="priority-rail" id="attention-list"></div>
         </section>
 
-        <!-- Q3: Client Identity & Risk Strip -->
-        <section class="section clients-section animate-in" id="clients-section" style="--stagger: 3" aria-labelledby="clients-heading">
-          <div class="section__head">
+        <!-- Q3: Client Workload Architectural Ledger (fewer boxed containers) -->
+        <section class="section clients-section scroll-reveal" id="clients-section" aria-labelledby="clients-heading">
+          <div class="section__head section__head--editorial">
             <div class="section__head-left">
               <span class="section__index">02</span>
               <div>
-                <p class="section__kicker">Account health · Ordered by risk</p>
-                <h2 class="section__title" id="clients-heading">Clients &amp; workload</h2>
+                <p class="section__kicker">Account exposure · Ordered by risk</p>
+                <h2 class="section__title" id="clients-heading">Clients at <em>risk</em></h2>
               </div>
             </div>
             <div class="section__actions">
@@ -195,17 +210,17 @@
               <button type="button" class="text-btn" id="clear-client-card" hidden>Show all</button>
             </div>
           </div>
-          <div class="client-grid" id="client-grid"></div>
+          <div class="client-ledger" id="client-grid"></div>
         </section>
 
         <!-- Q2: Carefully Structured & Visually Grouped All-Work Section -->
-        <section class="section queue-section animate-in" id="queue-section" style="--stagger: 4" aria-labelledby="queue-heading">
-          <div class="section__head">
+        <section class="section queue-section scroll-reveal" id="queue-section" aria-labelledby="queue-heading">
+          <div class="section__head section__head--editorial">
             <div class="section__head-left">
               <span class="section__index">03</span>
               <div>
-                <p class="section__kicker">What to work on next</p>
-                <h2 class="section__title" id="queue-heading">Structured queue</h2>
+                <p class="section__kicker">What should I work on next</p>
+                <h2 class="section__title" id="queue-heading">Structured <em>queue</em></h2>
               </div>
             </div>
             <div class="section__actions">
@@ -214,7 +229,7 @@
             </div>
           </div>
 
-          <!-- Filter & Search Controls -->
+          <!-- Unified Filter & Search Toolbar -->
           <div class="controls-bar" id="controls-bar">
             <div class="controls-bar__top">
               <div class="search-field">
@@ -301,7 +316,7 @@
             <div class="active-chips" id="active-chips" hidden></div>
           </div>
 
-          <!-- Visually Grouped Work Lanes (replaces 50 identical rows) -->
+          <!-- Visually Grouped Work Lanes -->
           <div class="grouped-work" id="grouped-work"></div>
 
           <!-- Empty State -->

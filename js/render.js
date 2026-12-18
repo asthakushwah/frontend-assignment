@@ -1,4 +1,4 @@
-// Pure HTML template renderers with XSS-safe escaping, visual grouping, and inline job expansion.
+// Pure HTML template renderers with XSS-safe escaping, typographic ledger, and grouped lanes.
 
 import {
   STATUS_META,
@@ -96,21 +96,16 @@ export function renderOwnerBadges(owners, peopleByInitials) {
 
 export function renderSkeletons() {
   return {
-    metrics: `
-      <div class="velocity-card">
-        <div class="skeleton-block" style="width:140px;height:14px"></div>
-        <div class="skeleton-block" style="width:100%;height:6px"></div>
-      </div>
-      <div class="signal-row">
-        ${Array.from({ length: 3 })
-          .map(
-            () => `<div class="signal-tile">
-              <div class="skeleton-block" style="width:54px;height:10px"></div>
-              <div class="skeleton-block" style="width:42px;height:28px;margin-top:4px"></div>
-            </div>`
-          )
-          .join("")}
-      </div>`,
+    metrics: Array.from({ length: 4 })
+      .map(
+        () => `
+      <div class="ledger-item">
+        <div class="skeleton-block" style="width:62px;height:10px"></div>
+        <div class="skeleton-block" style="width:48px;height:34px;margin-top:6px"></div>
+        <div class="skeleton-block" style="width:92px;height:11px;margin-top:6px"></div>
+      </div>`
+      )
+      .join(""),
     attention: Array.from({ length: 4 })
       .map(
         () => `
@@ -124,7 +119,7 @@ export function renderSkeletons() {
     clients: Array.from({ length: 5 })
       .map(
         () => `
-      <div class="client-card">
+      <div class="client-ledger-item">
         <div class="skeleton-block" style="width:120px;height:18px"></div>
         <div class="skeleton-block" style="width:140px;height:12px"></div>
         <div class="skeleton-block" style="width:100%;height:4px"></div>
@@ -133,9 +128,9 @@ export function renderSkeletons() {
       .join(""),
     grouped: `
       <div class="work-group">
-        <div style="padding:14px 16px"><div class="skeleton-block" style="width:180px;height:14px"></div></div>
+        <div style="padding:14px 4px"><div class="skeleton-block" style="width:180px;height:14px"></div></div>
         ${Array.from({ length: 4 })
-          .map(() => `<div style="padding:14px 16px;border-top:1px solid var(--border)"><div class="skeleton-block" style="width:100%;height:18px"></div></div>`)
+          .map(() => `<div style="padding:14px 4px;border-top:1px solid var(--border)"><div class="skeleton-block" style="width:100%;height:18px"></div></div>`)
           .join("")}
       </div>`,
   };
@@ -159,46 +154,38 @@ export function renderSidebarClients(clients, selectedClient) {
     .join("");
 }
 
-export function renderHeroMetrics(metrics, state, today, prevMetrics) {
+export function renderHeroMetrics(metrics, state, today, prevMetrics, isInitial) {
   const todayLabel = formatShortDate(today);
   const p = prevMetrics || metrics;
+  const delay = isInitial ? 520 : 0;
 
   return `
-    <button type="button" class="velocity-card ${state.status === "done" ? "is-active" : ""}" data-metric-action="done">
-      <div class="velocity-card__top">
-        <span class="velocity-card__label">Studio completion</span>
-        <span class="velocity-card__nums">
-          <span data-count-key="done" data-from="${p.done}" data-to="${metrics.done}">${p.done}</span>/${metrics.total} done · ${metrics.active} active
-        </span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
-        <span class="velocity-card__pct"><span data-count-key="completionPct" data-from="${p.completionPct}" data-to="${metrics.completionPct}">${p.completionPct}</span>%</span>
-        <span class="signal-tile__hint">${metrics.urgentActive} urgent active</span>
-      </div>
-      <span class="velocity-bar" aria-hidden="true">
-        <span class="velocity-bar__fill" style="width:${metrics.completionPct}%"></span>
-      </span>
+    <button type="button" class="ledger-item ledger-item--coral ${state.quick === "overdue" ? "is-active" : ""}" data-metric-action="overdue">
+      <span class="ledger-item__label">Overdue</span>
+      <span class="ledger-item__value" data-count-key="overdue" data-from="${p.overdue}" data-to="${metrics.overdue}" data-delay="${delay}">${p.overdue}</span>
+      <span class="ledger-item__hint">${metrics.overdue > 0 ? `Past due before ${escapeHtml(todayLabel)}` : "None overdue"}</span>
     </button>
 
-    <div class="signal-row">
-      <button type="button" class="signal-tile signal-tile--coral ${state.quick === "overdue" ? "is-active" : ""}" data-metric-action="overdue">
-        <span class="signal-tile__label">Overdue</span>
-        <span class="signal-tile__value" data-count-key="overdue" data-from="${p.overdue}" data-to="${metrics.overdue}">${p.overdue}</span>
-        <span class="signal-tile__hint">${metrics.overdue > 0 ? `Before ${escapeHtml(todayLabel)}` : "None overdue"}</span>
-      </button>
+    <button type="button" class="ledger-item ledger-item--amber ${state.quick === "blocked" ? "is-active" : ""}" data-metric-action="blocked">
+      <span class="ledger-item__label">Blocked</span>
+      <span class="ledger-item__value" data-count-key="blocked" data-from="${p.blocked}" data-to="${metrics.blocked}" data-delay="${delay}">${p.blocked}</span>
+      <span class="ledger-item__hint">${metrics.blocked > 0 ? "Waiting to unblock" : "No blockers"}</span>
+    </button>
 
-      <button type="button" class="signal-tile signal-tile--amber ${state.quick === "blocked" ? "is-active" : ""}" data-metric-action="blocked">
-        <span class="signal-tile__label">Blocked</span>
-        <span class="signal-tile__value" data-count-key="blocked" data-from="${p.blocked}" data-to="${metrics.blocked}">${p.blocked}</span>
-        <span class="signal-tile__hint">${metrics.blocked > 0 ? "Needs unblocking" : "Clear"}</span>
-      </button>
+    <button type="button" class="ledger-item ledger-item--lime ${state.quick === "due_soon" ? "is-active" : ""}" data-metric-action="due_soon">
+      <span class="ledger-item__label">Due ≤3 days</span>
+      <span class="ledger-item__value" data-count-key="dueNextThreeDays" data-from="${p.dueNextThreeDays}" data-to="${metrics.dueNextThreeDays}" data-delay="${delay}">${p.dueNextThreeDays}</span>
+      <span class="ledger-item__hint">${metrics.dueToday} due today · ${metrics.urgentActive} urgent</span>
+    </button>
 
-      <button type="button" class="signal-tile signal-tile--lime ${state.quick === "due_soon" ? "is-active" : ""}" data-metric-action="due_soon">
-        <span class="signal-tile__label">Due ≤3d</span>
-        <span class="signal-tile__value" data-count-key="dueNextThreeDays" data-from="${p.dueNextThreeDays}" data-to="${metrics.dueNextThreeDays}">${p.dueNextThreeDays}</span>
-        <span class="signal-tile__hint">${metrics.dueToday} due today</span>
-      </button>
-    </div>
+    <button type="button" class="ledger-item ledger-item--done ${state.status === "done" ? "is-active" : ""}" data-metric-action="done">
+      <span class="ledger-item__label">Completed</span>
+      <span class="ledger-item__value"><span data-count-key="completionPct" data-from="${p.completionPct}" data-to="${metrics.completionPct}" data-delay="${delay}">${p.completionPct}</span><span class="ledger-item__unit">%</span></span>
+      <span class="ledger-item__hint">${metrics.done}/${metrics.total} done · ${metrics.active} active</span>
+      <span class="ledger-bar" aria-hidden="true">
+        <span class="ledger-bar__fill" style="width:${metrics.completionPct}%"></span>
+      </span>
+    </button>
   `;
 }
 
@@ -240,7 +227,7 @@ export function renderPriorityRail(attentionItems, today, peopleByInitials, show
               </div>
               <span class="job-id">${escapeHtml(item.id)}</span>
             </div>
-            <p class="priority-card__title" style="margin-top:10px">${escapeHtml(item.title)}</p>
+            <p class="priority-card__title" style="margin-top:11px">${escapeHtml(item.title)}</p>
           </div>
           <div class="priority-card__foot">
             <span class="priority-card__client"><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.type)}</span>
@@ -272,7 +259,7 @@ export function renderClientGrid(clients, selectedClient) {
       if (!parts.length) parts.push(`<span>${c.active} active</span>`);
 
       return `
-        <button type="button" class="client-card ${selected}" data-client-card="${escapeHtml(c.name)}" aria-pressed="${selected ? "true" : "false"}">
+        <button type="button" class="client-ledger-item ${selected}" data-client-card="${escapeHtml(c.name)}" aria-pressed="${selected ? "true" : "false"}">
           <div class="client-card__head">
             <span class="client-monogram" aria-hidden="true">${escapeHtml(getClientMonogram(c.name))}</span>
             <span class="risk-pill ${riskMod}">${escapeHtml(riskLabel)}</span>
@@ -397,6 +384,7 @@ export function renderGroupedWork(groups, today, peopleByInitials, options) {
               <span class="work-group__title">${escapeHtml(group.title)}</span>
               <span class="work-group__count">${group.items.length}</span>
             </span>
+            <span class="work-group__rule" aria-hidden="true"></span>
             <span class="work-group__chevron">${ICONS.chevronDown}</span>
           </button>
 

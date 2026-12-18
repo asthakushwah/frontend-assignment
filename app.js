@@ -1,4 +1,4 @@
-// Application state controller: hero summary, horizontal priority rail, grouped lanes, FLIP, & Cmd+K.
+// Application state controller: choreographed hero, rotating kinetic phrase, scroll reveals, & Cmd+K.
 
 import { createCommandPalette } from "./js/cmdk.js";
 import {
@@ -18,7 +18,9 @@ import {
   animateCount,
   attachCardTilt,
   capturePositions,
+  initScrollReveals,
   playFlip,
+  startRotatingPhrase,
   updateNavIndicator,
 } from "./js/motion.js";
 import {
@@ -35,11 +37,11 @@ import {
 
 const PAGE_SIZE = 50;
 
-const VIEW_TITLES = {
-  all: "All work.",
-  attention: "Needs attention.",
-  preprod: "Pre-production.",
-  post: "Post & delivery.",
+const VIEW_LABELS = {
+  all: "All work",
+  attention: "Needs attention",
+  preprod: "Pre-production",
+  post: "Post & delivery",
 };
 
 const STATIC_DROPDOWN_OPTIONS = {
@@ -74,7 +76,7 @@ const state = {
   peopleByInitials: new Map(),
   clientBrands: new Map(),
   prevMetrics: null,
-  lastTitleText: "All work.",
+  hasRenderedOnce: false,
 
   datasetMode: "normal", // "normal" | "overloaded" | "empty"
   view: "all",
@@ -111,7 +113,8 @@ const dom = {
 
   todayDate: document.getElementById("today-date"),
   modeBadge: document.getElementById("mode-badge"),
-  heroHeadingText: document.getElementById("hero-heading-text"),
+  heroScopePill: document.getElementById("hero-scope-pill"),
+  heroRotator: document.getElementById("hero-rotator"),
   subtitle: document.getElementById("subtitle"),
   themeLabel: document.getElementById("theme-label"),
 
@@ -252,7 +255,7 @@ function toggleDropdown(key) {
 function getActiveFilterDescriptors() {
   const chips = [];
   if (state.view !== "all") {
-    chips.push({ key: "view", label: `View: ${VIEW_TITLES[state.view].replace(/\.$/, "")}` });
+    chips.push({ key: "view", label: `View: ${VIEW_LABELS[state.view]}` });
   }
   if (state.quick !== "all") {
     const quickLabels = {
@@ -317,21 +320,14 @@ function runMetricCounters() {
   dom.metricsStrip.querySelectorAll("[data-count-key]").forEach((el) => {
     const from = Number(el.dataset.from);
     const to = Number(el.dataset.to);
-    animateCount(el, from, to, 460);
+    const delay = Number(el.dataset.delay || 0);
+    animateCount(el, from, to, 540, delay);
   });
-}
-
-function updateHeroHeading(titleText) {
-  if (titleText === state.lastTitleText) return;
-  state.lastTitleText = titleText;
-  dom.heroHeadingText.textContent = titleText;
-  dom.heroHeadingText.classList.remove("is-replaying");
-  void dom.heroHeadingText.offsetWidth;
-  dom.heroHeadingText.classList.add("is-replaying");
 }
 
 function render({ animateLayout = false } = {}) {
   const prevRowRects = animateLayout ? capturePositions(dom.groupedWork, "[data-job-row]") : null;
+  const isInitial = !state.hasRenderedOnce;
 
   const items = getActiveItems();
   const metrics = computeMetrics(items, state.today);
@@ -341,10 +337,18 @@ function render({ animateLayout = false } = {}) {
   syncDropdowns(items);
   syncControlsUI();
 
-  // Header & Hero
+  // Topbar & Hero Scope Indicator (main heading always stays "All work today.")
   dom.todayDate.textContent = state.today ? formatFullDate(state.today) : "";
-  const nextTitle = state.client !== "all" ? `${state.client}.` : VIEW_TITLES[state.view];
-  updateHeroHeading(nextTitle);
+
+  if (state.client !== "all") {
+    dom.heroScopePill.hidden = false;
+    dom.heroScopePill.textContent = `Account: ${state.client}`;
+  } else if (state.view !== "all") {
+    dom.heroScopePill.hidden = false;
+    dom.heroScopePill.textContent = `View: ${VIEW_LABELS[state.view]}`;
+  } else {
+    dom.heroScopePill.hidden = true;
+  }
 
   if (state.datasetMode === "overloaded") {
     dom.modeBadge.hidden = false;
@@ -368,7 +372,7 @@ function render({ animateLayout = false } = {}) {
   dom.clientLinks.innerHTML = renderSidebarClients(clients, state.client);
   requestAnimationFrame(() => updateNavIndicator(dom.sidebarNav, dom.navIndicator));
 
-  // Hero Velocity & Signals with Smooth Number Counting
+  // Open Typographic Ledger with Choreographed Number Counting
   const prevMetrics = state.prevMetrics || {
     total: 0,
     active: 0,
@@ -380,9 +384,10 @@ function render({ animateLayout = false } = {}) {
     urgentActive: 0,
     completionPct: 0,
   };
-  dom.metricsStrip.innerHTML = renderHeroMetrics(metrics, state, state.today, prevMetrics);
+  dom.metricsStrip.innerHTML = renderHeroMetrics(metrics, state, state.today, prevMetrics, isInitial);
   runMetricCounters();
   state.prevMetrics = metrics;
+  state.hasRenderedOnce = true;
 
   // Priority Rail & Client Risk Sections (hidden in 0-item empty mode)
   const hasData = items.length > 0;
@@ -577,7 +582,6 @@ function setDatasetMode(mode) {
 
 function bindEvents() {
   attachCardTilt(dom.attentionList, ".priority-card");
-  attachCardTilt(dom.clientGrid, ".client-card");
 
   document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
     btn.addEventListener("click", toggleTheme);
@@ -591,10 +595,10 @@ function bindEvents() {
   dom.cmdkTriggerMobile.addEventListener("click", () => cmdk?.open());
 
   dom.railPrev.addEventListener("click", () => {
-    dom.attentionList.scrollBy({ left: -340, behavior: "smooth" });
+    dom.attentionList.scrollBy({ left: -350, behavior: "smooth" });
   });
   dom.railNext.addEventListener("click", () => {
-    dom.attentionList.scrollBy({ left: 340, behavior: "smooth" });
+    dom.attentionList.scrollBy({ left: 350, behavior: "smooth" });
   });
 
   dom.brandReset.addEventListener("click", (e) => {
@@ -610,7 +614,6 @@ function bindEvents() {
   });
 
   document.addEventListener("click", (e) => {
-    // Expand/collapse group lane without full re-render
     const groupHeader = e.target.closest("[data-toggle-group]");
     if (groupHeader) {
       const key = groupHeader.dataset.toggleGroup;
@@ -627,7 +630,6 @@ function bindEvents() {
       return;
     }
 
-    // Inline expand/collapse job card without full re-render
     const expandBtn = e.target.closest("[data-expand-job]");
     if (expandBtn) {
       const id = expandBtn.dataset.expandJob;
@@ -644,7 +646,6 @@ function bindEvents() {
       return;
     }
 
-    // Custom animated dropdowns
     const triggerBtn = e.target.closest(".dropdown__trigger");
     if (triggerBtn) {
       const dropdown = triggerBtn.closest("[data-dropdown]");
@@ -807,7 +808,6 @@ function bindEvents() {
     }
   });
 
-  // Keyboard navigation inside custom filter dropdowns
   document.addEventListener("keydown", (e) => {
     if (openDropdownKey) {
       const dropdown = document.querySelector(`[data-dropdown="${openDropdownKey}"]`);
@@ -897,6 +897,8 @@ function bindEvents() {
 async function init() {
   dom.errorBanner.hidden = true;
   showSkeletons();
+  startRotatingPhrase(dom.heroRotator, ["Make things move.", "Unblock the work.", "Stay ahead."], 3400);
+  initScrollReveals(".scroll-reveal");
 
   try {
     const data = await loadStudioData();
