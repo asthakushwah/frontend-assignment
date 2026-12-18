@@ -318,7 +318,7 @@ function renderJobItem(item, today, peopleByInitials, { selectedJobId, expandedJ
           data-expand-job="${escapeHtml(item.id)}"
           aria-expanded="${isExpanded}"
           aria-label="Expand job details"
-          data-tooltip="Quick expand"
+          title="Quick expand"
         >
           ${ICONS.chevronRight}
         </button>

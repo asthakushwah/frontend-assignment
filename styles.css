@@ -354,6 +354,19 @@ button { cursor: pointer; }
   transform: translateX(-50%) translateY(0) scale(1);
 }
 
+.topbar [data-tooltip]::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.topbar [data-tooltip]:hover::after,
+.topbar [data-tooltip]:focus-visible::after {
+  transform: translateY(0) scale(1);
+}
+
 /* App Shell */
 .app-shell {
   position: relative;
