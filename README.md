@@ -1,56 +1,158 @@
-# Wyrd Studio — "All work" Screen Redesign
+# Wyrd Studio — All Work Dashboard
 
-Redesign of a production studio's **All work** screen (`50` jobs across `5` clients, anchored to `today = "2026-11-20"` in `data/work-items.json`) so someone opening the tracker at 10 AM can understand the state of studio work in under five seconds.
+A redesign of a production studio's **All Work** screen, built to help teams identify urgent work, prioritize upcoming deadlines, and monitor client workload across **50 jobs and 5 clients**.
 
-## 1. The three questions the dashboard answers
+The dashboard is anchored to `today = "2026-11-20"` in `data/work-items.json`, helping someone opening the tracker at 10 AM understand the state of studio work in under five seconds.
 
-1. **What needs my attention right now?**
-   - Answered immediately by the **Hero signal counters** (`10` overdue, `4` blocked, `15` due within 3 days, `18%` completion velocity) and the horizontal **Priority rail** above the queue.
-   - Overdue and blocked jobs are surfaced with coral and amber indicators (`WRD-128` blocked + `4d overdue`, `WRD-104` urgent + `3d overdue`) instead of being buried inside an ID-sorted table.
+**Live Demo:** https://frontend-assignment-theta-amber.vercel.app/  
+**GitHub Repository:** https://github.com/asthakushwah/frontend-assignment
 
-2. **What should I work on next?**
-   - Answered by the **Structured queue**, which groups filtered work into collapsible visual lanes (`Overdue & blocked`, `Due today & next 3 days`, `Upcoming schedule`, `Completed`) ordered by actionability (`computeWorkScore`), with inline expandable job rows and a full slide-over detail inspector.
-   - Cumulative search, quick-focus pills, animated client/status/priority/owner/sort dropdowns, and the `Cmd/Ctrl + K` command palette work together seamlessly.
+---
 
-3. **Which clients or projects have the most work at risk?**
-   - Answered by **Clients at risk**, an architectural hairline ledger giving each client a monogram badge, risk pill, and animated proportional workload bar ordered by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs first). Clicking any client column filters the queue to that account.
+## 1. The Three Questions the Dashboard Answers
 
-## 2. What was removed and why
+### 1. What needs my attention right now?
 
-- **Dead placeholder navigation links (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`)**: Removed non-functional `#` links and replaced the production links with real workflow filters (`All work`, `Needs attention`, `Pre-production`, `Post & delivery`) backed by `item.type`.
-- **Redundant 9-column flat table density**: Consolidated `ID`, `Title`, and `Type` into a single scannable `Job` cell and paired `Brand` under `Client`, transitioning seamlessly from wide multi-column rows on desktop to stacked cards below `900px` with zero horizontal scrolling.
-- **Ambiguous shared status styling**: In the original stylesheet, `in_progress`, `client_review`, and `blocked` shared the same amber diamond styling. Replaced with distinct, color- and icon-coded badges (`Blocked`, `Client review`, `In progress`, `To do`, `Done`) plus an explicit `Overdue` timing badge.
+Answered through the hero signal counters and horizontal Priority Rail:
 
-## 3. What was grouped and why
+- **10** overdue jobs
+- **4** blocked jobs
+- **15** jobs due within 3 days
+- **18%** completion velocity
 
-- **Immediate triage (`Needs attention now`)**: Grouped overdue and blocked jobs together above the full queue so critical blockers are visible before reading any low-priority or future-dated rows.
-- **Account risk cards (`Client workload & risk`)**: Grouped all jobs by client with proportional progress bars (at-risk, active, completed) and brand subtitles so account leads can spot overloaded or slipping retainers at a glance.
-- **Workflow phases in the sidebar**: Grouped the 11 deliverable `type` values into `Pre-production` (`Shoot Prep`, `Script`, `Storyboard`) and `Post & delivery` (`Offline Cut`, `Online Cut`, `Colour Grade`, `Sound Mix`, `Edit Feedback`, `Thumbnail`, `Caption Copy`, `Final Delivery`).
-- **Cumulative filter controls**: Grouped search, quick pills (`Overdue`, `Due today & next 3d`, `Blocked`, `Urgent & high`), dropdowns (`Client`, `Status`, `Priority`, `Owner`), and sorting into one unified toolbar (collapsible into a filter drawer on mobile).
+Critical work is surfaced using distinct coral and amber indicators rather than being buried in an ID-sorted table. For example, `WRD-128` is blocked and 4 days overdue, while `WRD-104` is urgent and 3 days overdue.
 
-## 4. What was moved and why
+### 2. What should I work on next?
 
-- **Owner full names, roles, and sibling client work → Slide-over job detail panel**: Kept table rows compact by showing owner initials with tooltips inline, and moved resolved owner names/roles (`data/people-and-clients.json`), full schedule details, and other active jobs for the same client into a click-to-open detail drawer.
-- **Completed items visibility**: Moved `done` items to the bottom of the default `Next up` sort and added a `Hide completed` toggle so finished work never competes visually with active deadlines.
-- **Dataset preview states**: Added an explicit `Normal (50)` / `Overloaded (250)` / `Empty (0)` switcher in the header and sidebar footer (also controllable via `?state=overloaded` or `?state=empty`) so all three states can be demonstrated cleanly without altering `data/work-items.json`.
+Answered through the **Structured Queue**, which organizes filtered work into collapsible lanes:
 
-## 5. How to run the application
+- Overdue & Blocked
+- Due Today & Next 3 Days
+- Upcoming Schedule
+- Completed
 
-No build step or package installation is required. From the project root:
+Items are ordered by actionability using `computeWorkScore`. Inline expandable rows and a slide-over detail inspector provide additional context.
+
+The queue also supports cumulative search, quick-focus filters, client/status/priority/owner dropdowns, sorting, and a `Cmd/Ctrl + K` command palette.
+
+### 3. Which clients or projects have the most work at risk?
+
+Answered through **Clients at Risk**, an account-level workload view featuring:
+
+- Client monogram badges
+- Risk indicators
+- Proportional workload bars
+- At-risk, active, and completed job distribution
+
+Clients are ordered by risk, with Bloom Skincare (5 at-risk jobs) and Sunrise Foods (4 at-risk jobs) appearing first. Selecting a client filters the queue to that account.
+
+---
+
+## 2. What Was Removed and Why
+
+- **Dead placeholder navigation links:** Removed non-functional `Shoots`, `Post`, `Deliveries`, `Admin`, and `Hiring` links. Replaced them with functional workflow filters: `All Work`, `Needs Attention`, `Pre-production`, and `Post & Delivery`, backed by `item.type`.
+
+- **Redundant nine-column table layout:** Combined `ID`, `Title`, and `Type` into a single scannable Job cell, and grouped Brand under Client. The layout transitions from desktop rows to stacked cards below 900px without horizontal scrolling.
+
+- **Ambiguous status styling:** Replaced shared amber styling for `in_progress`, `client_review`, and `blocked` with distinct color- and icon-coded badges for Blocked, Client Review, In Progress, To Do, and Done, alongside a separate Overdue timing indicator.
+
+---
+
+## 3. What Was Grouped and Why
+
+- **Immediate triage — Needs Attention Now:** Overdue and blocked jobs are grouped above the full queue so critical work is visible immediately.
+
+- **Account risk — Client Workload & Risk:** Jobs are grouped by client with proportional progress indicators for at-risk, active, and completed work, along with brand subtitles.
+
+- **Workflow phases in the sidebar:** The 11 deliverable types are organized into two groups:
+  - Pre-production: Shoot Prep, Script, Storyboard
+  - Post & Delivery: Offline Cut, Online Cut, Colour Grade, Sound Mix, Edit Feedback, Thumbnail, Caption Copy, Final Delivery
+
+- **Cumulative filter controls:** Search, quick-focus pills (Overdue, Due Today & Next 3 Days, Blocked, Urgent & High), dropdown filters (Client, Status, Priority, Owner), and sorting are consolidated into one toolbar. On mobile, the controls collapse into a filter drawer.
+
+---
+
+## 4. What Was Moved and Why
+
+- **Detailed job information:** Owner names, roles, full schedules, and related client work were moved into a slide-over job detail panel. The main queue displays compact owner initials with tooltips to preserve scanability.
+
+- **Completed items:** Done items appear at the bottom of the default Next Up sort. A Hide Completed toggle keeps finished work from competing visually with active deadlines.
+
+- **Dataset preview states:** Added a Normal (50), Overloaded (250), and Empty (0) state switcher in the header and sidebar. These states can also be accessed through URL parameters.
+
+---
+
+## 5. Dataset States
+
+### Normal — 50 Jobs
+
+The default view reads directly from:
+
+- `data/work-items.json`
+- `data/people-and-clients.json`
+
+Available through the Normal (50) switcher or `?state=normal`.
+
+### Overloaded — 250 Jobs
+
+The overloaded state deterministically expands the 50 base records into 250 jobs with unique IDs (`WRD-101` through `WRD-350`).
+
+It preserves client, brand, type, and owner relationships while varying wave labels, due dates, statuses, and priorities. The queue uses 50-item pagination.
+
+The original `data/work-items.json` remains unchanged.
+
+Available through the Overloaded (250) switcher or `?state=overloaded`.
+
+### Empty — 0 Jobs
+
+Displays a dedicated zero-data state.
+
+Available through the Empty (0) switcher or `?state=empty`.
+
+Combining search and filters to produce zero matches also displays a filter-empty state with a one-click Clear All Filters recovery action.
+
+---
+
+## 6. Tech Stack
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- JSON
+- Web Animations API
+
+No framework, build step, or package installation is required.
+
+---
+
+## 7. How to Run Locally
+
+From the project root, start a local server:
 
 ```bash
 python3 -m http.server 8000
-# or: npx serve .
 ```
 
-Then open `http://localhost:8000` in a browser. (Opening `index.html` directly via `file://` will fail to `fetch` the JSON files in `data/`.)
+Alternatively:
 
-## 6. How to preview normal, empty, and overloaded states
+```bash
+npx serve .
+```
 
-- **Normal (`50` items)**: Default view (or click `Normal (50)` in the header / sidebar, or open `?state=normal`). Reads directly from `data/work-items.json` and `data/people-and-clients.json`.
-- **Overloaded (`250` items)**: Click `Overloaded (250)` in the header / `5× Load · 250` in the sidebar (or open `?state=overloaded`). Deterministically expands the 50 base records into 250 items with unique IDs (`WRD-101` through `WRD-350`), preserving client/brand/type/owner relationships while spreading wave labels, due dates, statuses, and priorities, with 50-item pagination in the queue. The original `data/work-items.json` is never modified.
-- **Empty (`0` items)**: Click `Empty (0)` (or open `?state=empty`) to see the zero-data state, or combine search/filters that produce zero matches to see the filter-empty state with a one-click `Clear all filters` recovery action.
+Open the application at:
 
-## 7. Note on AI tool usage
+`http://localhost:8000`
 
-AI coding assistance (Antigravity) was used to inspect the starter repository and dataset, design the modular vanilla JS architecture (`js/data.js`, `js/filters.js`, `js/render.js`, `js/motion.js`, `js/cmdk.js`, `app.js`), build the `Cmd/Ctrl + K` command palette and Web Animations API FLIP transitions, author the responsive CSS light/dark token system, and verify the application across viewports and states. All dataset counts, overdue rules (`due < today` for non-`done` items), client risk rankings, filter combinations, and UI interactions were reviewed and verified against the unmodified `data/` JSON files.
+**Note:** Opening `index.html` directly through `file://` will prevent the application from fetching its JSON data files correctly.
+
+---
+
+## 8. AI Tool Usage
+
+AI coding assistance (Antigravity) was used throughout development to inspect the starter repository and dataset, plan the modular Vanilla JavaScript architecture, implement the command palette and Web Animations API FLIP transitions, develop the responsive light/dark theme system, and assist with testing across viewports and dataset states.
+
+The implementation was reviewed against the supplied JSON data, including dataset counts, overdue rules (`due < today` for non-done items), client risk rankings, filter combinations, and UI interactions.
+
+---
+
+**Built as a frontend assignment for Wyrd Studio.**
