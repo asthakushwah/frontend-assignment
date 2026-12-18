@@ -1,4 +1,4 @@
-// Pure HTML template renderers with XSS-safe escaping, loading skeletons, and animated SVG illustrations.
+// Pure HTML template renderers with XSS-safe escaping, visual grouping, and inline job expansion.
 
 import {
   STATUS_META,
@@ -29,15 +29,26 @@ const ICONS = {
   done: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
   urgent: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
   high: `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`,
+  chevronRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
+  chevronDown: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
   close: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
 };
+
+function getClientMonogram(name) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
 
 function renderEmptyIllustration(mode) {
   if (mode === "empty") {
     return `
       <svg class="empty-illustration" viewBox="0 0 96 76" fill="none" aria-hidden="true">
         <rect x="14" y="20" width="68" height="44" rx="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>
-        <path class="empty-illustration__stroke" d="M14 44h19l6 8h18l6-8h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="empty-illustration__stroke" d="M14 44h19l6 8h18l6-8h19" stroke="var(--lime)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         <g class="empty-illustration__float">
           <rect x="30" y="9" width="36" height="22" rx="4" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.5"/>
           <line x1="37" y1="17" x2="59" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.65"/>
@@ -51,7 +62,7 @@ function renderEmptyIllustration(mode) {
       <g class="empty-illustration__float">
         <circle cx="43" cy="34" r="18" stroke="currentColor" stroke-width="1.6"/>
         <path class="empty-illustration__stroke" d="m56 47 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        <path class="empty-illustration__stroke" d="m37 28 12 12M49 28 37 40" stroke="var(--danger)" stroke-width="1.6" stroke-linecap="round"/>
+        <path class="empty-illustration__stroke" d="m37 28 12 12M49 28 37 40" stroke="var(--coral)" stroke-width="1.7" stroke-linecap="round"/>
       </g>
     </svg>`;
 }
@@ -77,7 +88,7 @@ export function renderOwnerBadges(owners, peopleByInitials) {
   return owners
     .map((init) => {
       const person = peopleByInitials.get(init);
-      const title = person ? `${person.name} (${person.role})` : init;
+      const title = person ? `${person.name} · ${person.role}` : init;
       return `<span class="owner-avatar" data-tooltip="${escapeHtml(title)}">${escapeHtml(init)}</span>`;
     })
     .join("");
@@ -85,23 +96,28 @@ export function renderOwnerBadges(owners, peopleByInitials) {
 
 export function renderSkeletons() {
   return {
-    metrics: Array.from({ length: 4 })
-      .map(
-        () => `
-      <div class="metric-cell">
-        <div class="skeleton-block" style="width:68px;height:11px"></div>
-        <div class="skeleton-block" style="width:52px;height:28px;margin-top:4px"></div>
-        <div class="skeleton-block" style="width:110px;height:12px;margin-top:4px"></div>
-      </div>`
-      )
-      .join(""),
+    metrics: `
+      <div class="velocity-card">
+        <div class="skeleton-block" style="width:140px;height:14px"></div>
+        <div class="skeleton-block" style="width:100%;height:6px"></div>
+      </div>
+      <div class="signal-row">
+        ${Array.from({ length: 3 })
+          .map(
+            () => `<div class="signal-tile">
+              <div class="skeleton-block" style="width:54px;height:10px"></div>
+              <div class="skeleton-block" style="width:42px;height:28px;margin-top:4px"></div>
+            </div>`
+          )
+          .join("")}
+      </div>`,
     attention: Array.from({ length: 4 })
       .map(
         () => `
-      <div class="attention-card" style="border-left-color:var(--border)">
-        <div class="skeleton-block" style="width:140px;height:18px"></div>
-        <div class="skeleton-block" style="width:82%;height:15px"></div>
-        <div class="skeleton-block" style="width:54%;height:12px"></div>
+      <div class="priority-card" style="border-top-color:var(--border)">
+        <div class="skeleton-block" style="width:150px;height:18px"></div>
+        <div class="skeleton-block" style="width:90%;height:18px"></div>
+        <div class="skeleton-block" style="width:65%;height:12px"></div>
       </div>`
       )
       .join(""),
@@ -109,29 +125,25 @@ export function renderSkeletons() {
       .map(
         () => `
       <div class="client-card">
-        <div class="skeleton-block" style="width:120px;height:16px"></div>
-        <div class="skeleton-block" style="width:160px;height:12px"></div>
+        <div class="skeleton-block" style="width:120px;height:18px"></div>
+        <div class="skeleton-block" style="width:140px;height:12px"></div>
         <div class="skeleton-block" style="width:100%;height:4px"></div>
       </div>`
       )
       .join(""),
-    rows: Array.from({ length: 6 })
-      .map(
-        () => `
-      <tr><td colspan="6" style="padding:0"><div class="skeleton-row">
-        <div class="skeleton-block" style="height:16px"></div>
-        <div class="skeleton-block" style="height:16px"></div>
-        <div class="skeleton-block" style="height:16px"></div>
-        <div class="skeleton-block" style="height:16px"></div>
-      </div></td></tr>`
-      )
-      .join(""),
+    grouped: `
+      <div class="work-group">
+        <div style="padding:14px 16px"><div class="skeleton-block" style="width:180px;height:14px"></div></div>
+        ${Array.from({ length: 4 })
+          .map(() => `<div style="padding:14px 16px;border-top:1px solid var(--border)"><div class="skeleton-block" style="width:100%;height:18px"></div></div>`)
+          .join("")}
+      </div>`,
   };
 }
 
 export function renderSidebarClients(clients, selectedClient) {
   if (!clients.length) {
-    return `<p class="section__meta" style="padding: 4px 10px;">No clients loaded</p>`;
+    return `<p class="section__meta" style="padding: 4px 10px;">No accounts loaded</p>`;
   }
 
   return clients
@@ -147,50 +159,59 @@ export function renderSidebarClients(clients, selectedClient) {
     .join("");
 }
 
-export function renderMetricsStrip(metrics, state, today, prevMetrics) {
+export function renderHeroMetrics(metrics, state, today, prevMetrics) {
   const todayLabel = formatShortDate(today);
   const p = prevMetrics || metrics;
 
   return `
-    <button type="button" class="metric-cell metric-cell--danger ${state.quick === "overdue" ? "is-active" : ""}" data-metric-action="overdue">
-      <span class="metric-cell__label">Overdue</span>
-      <span class="metric-cell__value" data-count-key="overdue" data-from="${p.overdue}" data-to="${metrics.overdue}">${p.overdue}</span>
-      <span class="metric-cell__hint">${metrics.overdue > 0 ? `Past due before ${escapeHtml(todayLabel)}` : "No overdue jobs"}</span>
-    </button>
-
-    <button type="button" class="metric-cell metric-cell--blocked ${state.quick === "blocked" ? "is-active" : ""}" data-metric-action="blocked">
-      <span class="metric-cell__label">Blocked</span>
-      <span class="metric-cell__value" data-count-key="blocked" data-from="${p.blocked}" data-to="${metrics.blocked}">${p.blocked}</span>
-      <span class="metric-cell__hint">${metrics.blocked > 0 ? "Needs unblocking" : "No blocked jobs"}</span>
-    </button>
-
-    <button type="button" class="metric-cell ${state.quick === "due_soon" ? "is-active" : ""}" data-metric-action="due_soon">
-      <span class="metric-cell__label">Due today &amp; 3d</span>
-      <span class="metric-cell__value" data-count-key="dueNextThreeDays" data-from="${p.dueNextThreeDays}" data-to="${metrics.dueNextThreeDays}">${p.dueNextThreeDays}</span>
-      <span class="metric-cell__hint">${metrics.dueToday} due today · ${metrics.urgentActive} urgent active</span>
-    </button>
-
-    <button type="button" class="metric-cell ${state.status === "done" ? "is-active" : ""}" data-metric-action="done">
-      <span class="metric-cell__label">Completed</span>
-      <span class="metric-cell__value"><span data-count-key="done" data-from="${p.done}" data-to="${metrics.done}">${p.done}</span><span style="font-size:15px;color:var(--ink-muted)">/${metrics.total}</span></span>
-      <span class="metric-cell__hint">${metrics.completionPct}% done · ${metrics.active} active</span>
-      <span class="metric-progress" aria-hidden="true">
-        <span class="metric-progress__fill" style="width:${metrics.completionPct}%"></span>
+    <button type="button" class="velocity-card ${state.status === "done" ? "is-active" : ""}" data-metric-action="done">
+      <div class="velocity-card__top">
+        <span class="velocity-card__label">Studio completion</span>
+        <span class="velocity-card__nums">
+          <span data-count-key="done" data-from="${p.done}" data-to="${metrics.done}">${p.done}</span>/${metrics.total} done · ${metrics.active} active
+        </span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+        <span class="velocity-card__pct"><span data-count-key="completionPct" data-from="${p.completionPct}" data-to="${metrics.completionPct}">${p.completionPct}</span>%</span>
+        <span class="signal-tile__hint">${metrics.urgentActive} urgent active</span>
+      </div>
+      <span class="velocity-bar" aria-hidden="true">
+        <span class="velocity-bar__fill" style="width:${metrics.completionPct}%"></span>
       </span>
     </button>
+
+    <div class="signal-row">
+      <button type="button" class="signal-tile signal-tile--coral ${state.quick === "overdue" ? "is-active" : ""}" data-metric-action="overdue">
+        <span class="signal-tile__label">Overdue</span>
+        <span class="signal-tile__value" data-count-key="overdue" data-from="${p.overdue}" data-to="${metrics.overdue}">${p.overdue}</span>
+        <span class="signal-tile__hint">${metrics.overdue > 0 ? `Before ${escapeHtml(todayLabel)}` : "None overdue"}</span>
+      </button>
+
+      <button type="button" class="signal-tile signal-tile--amber ${state.quick === "blocked" ? "is-active" : ""}" data-metric-action="blocked">
+        <span class="signal-tile__label">Blocked</span>
+        <span class="signal-tile__value" data-count-key="blocked" data-from="${p.blocked}" data-to="${metrics.blocked}">${p.blocked}</span>
+        <span class="signal-tile__hint">${metrics.blocked > 0 ? "Needs unblocking" : "Clear"}</span>
+      </button>
+
+      <button type="button" class="signal-tile signal-tile--lime ${state.quick === "due_soon" ? "is-active" : ""}" data-metric-action="due_soon">
+        <span class="signal-tile__label">Due ≤3d</span>
+        <span class="signal-tile__value" data-count-key="dueNextThreeDays" data-from="${p.dueNextThreeDays}" data-to="${metrics.dueNextThreeDays}">${p.dueNextThreeDays}</span>
+        <span class="signal-tile__hint">${metrics.dueToday} due today</span>
+      </button>
+    </div>
   `;
 }
 
-export function renderAttentionCards(attentionItems, today, peopleByInitials, showAll) {
+export function renderPriorityRail(attentionItems, today, peopleByInitials, showAll) {
   if (!attentionItems.length) {
     return `
       <div class="attention-all-clear">
         ${ICONS.done}
-        <span>Nothing is overdue or blocked right now. Your active queue is clear for ${escapeHtml(formatShortDate(today))}.</span>
+        <span>Zero overdue or blocked items right now. Every active deliverable is on schedule for ${escapeHtml(formatShortDate(today))}.</span>
       </div>`;
   }
 
-  const visible = showAll ? attentionItems : attentionItems.slice(0, 5);
+  const visible = showAll ? attentionItems : attentionItems.slice(0, 8);
 
   return visible
     .map((item) => {
@@ -198,9 +219,9 @@ export function renderAttentionCards(attentionItems, today, peopleByInitials, sh
       const blocked = isItemBlocked(item);
       const cardMod =
         overdue && blocked
-          ? "attention-card--overdue-blocked"
+          ? "priority-card--overdue-blocked"
           : blocked
-          ? "attention-card--blocked"
+          ? "priority-card--blocked"
           : "";
 
       const relDue = formatRelativeDue(item, today);
@@ -209,24 +230,22 @@ export function renderAttentionCards(attentionItems, today, peopleByInitials, sh
         .join(", ");
 
       return `
-        <button type="button" class="attention-card ${cardMod}" data-job-id="${escapeHtml(item.id)}">
-          <div class="attention-card__top">
-            <div class="attention-card__flags">
-              ${overdue ? `<span class="badge badge--overdue">${ICONS.alert}${escapeHtml(relDue)}</span>` : ""}
-              ${renderStatusBadge(item.status)}
-              ${item.priority === "urgent" || item.priority === "high" ? renderPriorityTag(item.priority) : ""}
+        <button type="button" class="priority-card ${cardMod}" data-job-id="${escapeHtml(item.id)}">
+          <div>
+            <div class="priority-card__top">
+              <div class="priority-card__flags">
+                ${overdue ? `<span class="badge badge--overdue">${ICONS.alert}${escapeHtml(relDue)}</span>` : ""}
+                ${renderStatusBadge(item.status)}
+                ${item.priority === "urgent" || item.priority === "high" ? renderPriorityTag(item.priority) : ""}
+              </div>
+              <span class="job-id">${escapeHtml(item.id)}</span>
             </div>
-            <span class="job-id">${escapeHtml(item.id)}</span>
+            <p class="priority-card__title" style="margin-top:10px">${escapeHtml(item.title)}</p>
           </div>
-          <p class="attention-card__title">${escapeHtml(item.title)}</p>
-          <div class="attention-card__meta">
-            <span class="attention-card__client">
-              <strong>${escapeHtml(item.client)}</strong>
-              <span aria-hidden="true">·</span>
-              <span>${escapeHtml(item.type)}</span>
-            </span>
-            <span class="attention-card__owners" title="${escapeHtml(ownerNames)}">
-              <span>${escapeHtml(item.owners.join(" · "))} · ${escapeHtml(formatShortDate(item.due))}</span>
+          <div class="priority-card__foot">
+            <span><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.type)}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px" title="${escapeHtml(ownerNames)}">
+              ${escapeHtml(item.owners.join("·"))} · ${escapeHtml(formatShortDate(item.due))}
               <span class="card-arrow" aria-hidden="true">→</span>
             </span>
           </div>
@@ -255,9 +274,12 @@ export function renderClientGrid(clients, selectedClient) {
       return `
         <button type="button" class="client-card ${selected}" data-client-card="${escapeHtml(c.name)}" aria-pressed="${selected ? "true" : "false"}">
           <div class="client-card__head">
-            <div style="min-width:0">
-              <div class="client-card__name">${escapeHtml(c.name)} <span class="card-arrow" aria-hidden="true">→</span></div>
-              <div class="client-card__brands">${escapeHtml(c.brands.join(", "))}</div>
+            <div class="client-id-wrap">
+              <span class="client-monogram" aria-hidden="true">${escapeHtml(getClientMonogram(c.name))}</span>
+              <div style="min-width:0">
+                <div class="client-card__name">${escapeHtml(c.name)} <span class="card-arrow" aria-hidden="true">→</span></div>
+                <div class="client-card__brands">${escapeHtml(c.brands.join(", "))}</div>
+              </div>
             </div>
             <span class="risk-pill ${riskMod}">${escapeHtml(riskLabel)}</span>
           </div>
@@ -276,88 +298,116 @@ export function renderClientGrid(clients, selectedClient) {
     .join("");
 }
 
-export function renderDesktopRows(items, today, peopleByInitials, selectedJobId) {
-  return items
-    .map((item) => {
-      const done = item.status === "done";
-      const overdue = isItemOverdue(item, today);
-      const blocked = isItemBlocked(item);
-      const delta = diffDays(item.due, today);
-      const dueClass = overdue ? "is-overdue" : !done && delta === 0 ? "is-today" : "";
-      const rowClasses = [
-        "work-row",
-        done ? "is-done" : "",
-        overdue ? "is-overdue" : "",
-        blocked ? "is-blocked" : "",
-        selectedJobId === item.id ? "is-selected" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
+function renderJobItem(item, today, peopleByInitials, { selectedJobId, expandedJobs }) {
+  const done = item.status === "done";
+  const overdue = isItemOverdue(item, today);
+  const blocked = isItemBlocked(item);
+  const delta = diffDays(item.due, today);
+  const dueClass = overdue ? "is-overdue" : !done && delta === 0 ? "is-today" : "";
+  const isExpanded = expandedJobs.has(item.id);
 
-      return `
-        <tr class="${rowClasses}" data-job-id="${escapeHtml(item.id)}" tabindex="0">
-          <td>
-            <div class="job-cell">
-              <span class="job-title">${escapeHtml(item.title)}</span>
-              <span class="job-sub">
-                <span class="job-id">${escapeHtml(item.id)}</span>
-                <span aria-hidden="true">·</span>
-                <span>${escapeHtml(item.type)}</span>
-              </span>
-            </div>
-          </td>
-          <td>
-            <div class="client-cell">
-              <span class="client-cell__name">${escapeHtml(item.client)}</span>
-              <span class="client-cell__brand">${escapeHtml(item.brand)}</span>
-            </div>
-          </td>
-          <td>${renderStatusBadge(item.status)}</td>
-          <td>${renderPriorityTag(item.priority)}</td>
-          <td><div class="owners-list">${renderOwnerBadges(item.owners, peopleByInitials)}</div></td>
-          <td class="due-cell ${dueClass}">
-            <span class="due-date">${escapeHtml(formatShortDate(item.due))}</span>
-            <span class="due-rel">${escapeHtml(formatRelativeDue(item, today))}</span>
-          </td>
-        </tr>`;
+  const classes = [
+    "job-item",
+    done ? "is-done" : "",
+    overdue ? "is-overdue" : "",
+    blocked ? "is-blocked" : "",
+    selectedJobId === item.id ? "is-selected" : "",
+    isExpanded ? "is-expanded" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const ownerDetails = item.owners
+    .map((init) => {
+      const p = peopleByInitials.get(init);
+      return p ? `${p.name} (${p.role})` : init;
     })
-    .join("");
+    .join(", ");
+
+  return `
+    <div class="${classes}" data-job-row="${escapeHtml(item.id)}">
+      <div class="job-item__main">
+        <button
+          type="button"
+          class="job-expand-btn"
+          data-expand-job="${escapeHtml(item.id)}"
+          aria-expanded="${isExpanded}"
+          aria-label="Expand job details"
+          data-tooltip="Quick expand"
+        >
+          ${ICONS.chevronRight}
+        </button>
+
+        <button type="button" class="job-item__trigger" data-job-id="${escapeHtml(item.id)}">
+          <span class="job-title">${escapeHtml(item.title)}</span>
+          <span class="job-sub">
+            <span class="job-id">${escapeHtml(item.id)}</span>
+            <span aria-hidden="true">·</span>
+            <span>${escapeHtml(item.type)}</span>
+          </span>
+        </button>
+
+        <div class="client-cell">
+          <span class="client-cell__name">${escapeHtml(item.client)}</span>
+          <span class="client-cell__brand">${escapeHtml(item.brand)}</span>
+        </div>
+
+        <div>${renderStatusBadge(item.status)}</div>
+        <div>${renderPriorityTag(item.priority)}</div>
+        <div class="owners-list">${renderOwnerBadges(item.owners, peopleByInitials)}</div>
+
+        <div class="due-cell ${dueClass}">
+          <span class="due-date">${escapeHtml(formatShortDate(item.due))}</span>
+          <span class="due-rel">${escapeHtml(formatRelativeDue(item, today))}</span>
+        </div>
+      </div>
+
+      <div class="job-item__expand">
+        <div class="job-item__expand-inner">
+          <div class="job-expand-panel">
+            <div class="job-expand-meta">
+              <span>Brand: <strong>${escapeHtml(item.brand)}</strong></span>
+              <span>Type: <strong>${escapeHtml(item.type)}</strong></span>
+              <span>Assigned: <strong>${escapeHtml(ownerDetails)}</strong></span>
+              <span>Due: <strong>${escapeHtml(formatFullDate(item.due))}</strong></span>
+            </div>
+            <button type="button" class="btn btn--secondary" style="height:30px;font-size:12px" data-job-id="${escapeHtml(item.id)}">
+              Open inspector →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`;
 }
 
-export function renderMobileCards(items, today, peopleByInitials) {
-  return items
-    .map((item) => {
-      const done = item.status === "done";
-      const overdue = isItemOverdue(item, today);
-      const blocked = isItemBlocked(item);
-      const delta = diffDays(item.due, today);
-      const dueClass = overdue ? "is-overdue" : !done && delta === 0 ? "is-today" : "";
-      const cardClasses = ["job-card", done ? "is-done" : "", overdue ? "is-overdue" : "", blocked ? "is-blocked" : ""]
-        .filter(Boolean)
-        .join(" ");
+export function renderGroupedWork(groups, today, peopleByInitials, options) {
+  return groups
+    .map((group) => {
+      const collapsed = options.collapsedGroups.has(group.key);
+      const dotMod = group.dot !== "neutral" ? `group-dot--${group.dot}` : "";
 
       return `
-        <button type="button" class="${cardClasses}" data-job-id="${escapeHtml(item.id)}">
-          <div class="job-card__top">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              ${overdue ? `<span class="badge badge--overdue">${ICONS.alert}${escapeHtml(formatRelativeDue(item, today))}</span>` : ""}
-              ${renderStatusBadge(item.status)}
+        <section class="work-group ${collapsed ? "is-collapsed" : ""}" data-group-key="${escapeHtml(group.key)}">
+          <button
+            type="button"
+            class="work-group__header"
+            data-toggle-group="${escapeHtml(group.key)}"
+            aria-expanded="${!collapsed}"
+          >
+            <span class="work-group__title-wrap">
+              <span class="group-dot ${dotMod}" aria-hidden="true"></span>
+              <span class="work-group__title">${escapeHtml(group.title)}</span>
+              <span class="work-group__count">${group.items.length}</span>
+            </span>
+            <span class="work-group__chevron">${ICONS.chevronDown}</span>
+          </button>
+
+          <div class="work-group__body-wrap">
+            <div class="work-group__body">
+              ${group.items.map((item) => renderJobItem(item, today, peopleByInitials, options)).join("")}
             </div>
-            <span class="job-id">${escapeHtml(item.id)}</span>
           </div>
-          <p class="job-card__title">${escapeHtml(item.title)}</p>
-          <div class="job-card__meta">
-            <span><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.brand)} · ${escapeHtml(item.type)}</span>
-            ${renderPriorityTag(item.priority)}
-          </div>
-          <div class="job-card__foot">
-            <div class="owners-list">${renderOwnerBadges(item.owners, peopleByInitials)}</div>
-            <div class="due-cell ${dueClass}">
-              <span class="due-date">${escapeHtml(formatShortDate(item.due))}</span>
-              <span class="due-rel">${escapeHtml(formatRelativeDue(item, today))}</span>
-            </div>
-          </div>
-        </button>`;
+        </section>`;
     })
     .join("");
 }
@@ -458,7 +508,7 @@ export function renderDetailDrawer(item, allItems, today, peopleByInitials) {
       </div>
       <div>
         <div class="detail-field__label">Schedule status</div>
-        <div class="detail-field__value" style="${overdue ? "color:var(--danger)" : ""}">${escapeHtml(relDue)}</div>
+        <div class="detail-field__value" style="${overdue ? "color:var(--coral)" : ""}">${escapeHtml(relDue)}</div>
       </div>
     </div>
 

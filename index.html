@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All work · Wyrd Studio</title>
+  <title>All work. · Wyrd Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
@@ -11,32 +11,34 @@
     (function () {
       try {
         var saved = localStorage.getItem("wyrd-theme");
-        var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", saved || preferred);
+        document.documentElement.setAttribute("data-theme", saved || "dark");
       } catch (e) {
-        document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.setAttribute("data-theme", "dark");
       }
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Subtle architectural texture overlay -->
+  <div class="studio-texture" aria-hidden="true"></div>
+
   <div class="app-shell">
     <!-- Animated Scrims -->
     <div class="scrim" id="nav-scrim" aria-hidden="true"></div>
     <div class="scrim scrim--drawer" id="detail-scrim" aria-hidden="true"></div>
 
-    <!-- Sidebar -->
+    <!-- Studio Navigation Rail -->
     <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
       <div class="sidebar__head">
         <a href="#" class="brand" id="brand-reset">
           <span class="brand__mark" aria-hidden="true">W</span>
           <span class="brand__text">
             <span class="brand__name">Wyrd Studio</span>
-            <span class="brand__sub">10:00 AM Dispatch</span>
+            <span class="brand__sub">10:00 AM DISPATCH</span>
           </span>
         </a>
-        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close navigation" data-tooltip="Close navigation">
+        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close navigation" data-tooltip="Close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
@@ -45,7 +47,7 @@
         <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
 
         <div class="nav-group">
-          <p class="nav-label">Views</p>
+          <p class="nav-label">Workspace</p>
           <button class="nav-link is-active" type="button" data-view="all">
             <span class="nav-link__label">All work</span>
             <span class="nav-link__count" id="nav-count-all">0</span>
@@ -65,13 +67,13 @@
         </div>
 
         <div class="nav-group">
-          <p class="nav-label">Clients</p>
+          <p class="nav-label">Accounts</p>
           <div id="client-links" class="nav-clients"></div>
         </div>
       </nav>
 
       <div class="sidebar__footer">
-        <p class="nav-label">Demo states</p>
+        <p class="nav-label">Assignment States</p>
         <div class="state-switcher" role="group" aria-label="Dataset state preview">
           <button type="button" class="state-btn is-active" data-dataset-mode="normal">Normal · 50</button>
           <button type="button" class="state-btn" data-dataset-mode="overloaded">5× Load · 250</button>
@@ -80,19 +82,19 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
+    <!-- Main Studio Canvas -->
     <div class="workspace">
-      <!-- Mobile top bar -->
+      <!-- Mobile Top Bar -->
       <div class="mobile-bar">
-        <button class="icon-btn" id="sidebar-open" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-tooltip="Menu">
+        <button class="icon-btn" id="sidebar-open" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
         </button>
-        <span class="mobile-bar__title">All work</span>
+        <span class="mobile-bar__title">Wyrd Studio</span>
         <div class="mobile-bar__actions">
-          <button class="icon-btn cmdk-mobile-btn" id="cmdk-trigger-mobile" type="button" aria-label="Open command palette" data-tooltip="Command palette">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          <button class="icon-btn" id="cmdk-trigger-mobile" type="button" aria-label="Open command palette">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
-          <button class="icon-btn theme-toggle-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme" data-tooltip="Toggle theme">
+          <button class="icon-btn theme-toggle-btn" id="theme-toggle-mobile" type="button" aria-label="Toggle color theme">
             <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
@@ -100,21 +102,18 @@
       </div>
 
       <main class="main" id="main-content">
-        <!-- Editorial Page Header -->
-        <header class="page-head animate-in" style="--stagger: 0">
-          <div class="page-head__left">
-            <div class="page-head__meta">
-              <span class="eyebrow">Production Dispatch</span>
-              <span class="meta-dot" aria-hidden="true"></span>
-              <time class="today-pill" id="today-date">Loading date…</time>
-              <span class="mode-badge" id="mode-badge" hidden></span>
-            </div>
-            <h1 id="page-title">All work</h1>
-            <p class="subtitle" id="subtitle">Loading studio schedule…</p>
+        <!-- Top Utility Strip -->
+        <div class="topbar animate-in" style="--stagger: 0">
+          <div class="topbar__left">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="eyebrow">Production Dispatch</span>
+            <span class="meta-sep" aria-hidden="true">/</span>
+            <time class="today-pill" id="today-date">Loading date…</time>
+            <span class="mode-badge" id="mode-badge" hidden></span>
           </div>
 
-          <div class="page-head__controls">
-            <button type="button" class="cmdk-trigger" id="cmdk-trigger" aria-label="Open command palette" data-tooltip="Quick jump & actions">
+          <div class="topbar__right">
+            <button type="button" class="cmdk-trigger" id="cmdk-trigger" aria-label="Open command palette" data-tooltip="Quick jump & actions (⌘K)">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <span>Command</span>
               <kbd>⌘K</kbd>
@@ -126,13 +125,25 @@
               <button type="button" class="state-btn" data-dataset-mode="empty">Empty (0)</button>
             </div>
 
-            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-tooltip="Switch light or dark theme">
-              <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-              <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-              <span class="theme-btn__label" id="theme-label">Dark</span>
+            <button class="theme-btn theme-toggle-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-tooltip="Toggle light / dark">
+              <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span id="theme-label">Light</span>
             </button>
           </div>
-        </header>
+        </div>
+
+        <!-- Dramatic Asymmetric Hero Section -->
+        <section class="hero animate-in" style="--stagger: 1" aria-labelledby="page-title">
+          <div class="hero__copy">
+            <h1 class="hero__title" id="page-title">
+              <span class="reveal-mask"><span class="reveal-text" id="hero-heading-text">All work.</span></span>
+            </h1>
+            <p class="hero__summary" id="subtitle">Loading studio workload…</p>
+          </div>
+
+          <div class="hero__metrics" id="metrics-strip" aria-label="Studio work signals"></div>
+        </section>
 
         <!-- Error Banner -->
         <section class="error-banner" id="error-banner" role="alert" hidden>
@@ -143,48 +154,59 @@
           <button type="button" class="btn btn--secondary" id="retry-load">Retry</button>
         </section>
 
-        <!-- Compact Overview Metrics Strip -->
-        <section class="metrics-strip animate-in" id="metrics-strip" style="--stagger: 1" aria-label="Work summary metrics"></section>
-
-        <!-- Asymmetric Editorial Triage & Client Risk Grid (Q1 + Q3) -->
-        <div class="triage-layout" id="triage-layout">
-          <!-- Question 1: What needs my attention right now? -->
-          <section class="section attention-section animate-in" id="attention-section" style="--stagger: 2" aria-labelledby="attention-heading">
-            <div class="section__head">
+        <!-- Q1: Visually Striking Attention Section + Horizontal Priority Queue -->
+        <section class="section attention-section animate-in" id="attention-section" style="--stagger: 2" aria-labelledby="attention-heading">
+          <div class="section__head">
+            <div class="section__head-left">
+              <span class="section__index">01</span>
               <div>
-                <p class="section__kicker">01 · Immediate triage</p>
-                <h2 class="section__title" id="attention-heading">Needs attention now</h2>
-              </div>
-              <div class="section__actions">
-                <span class="section__meta" id="attention-summary"></span>
-                <button type="button" class="text-btn" id="toggle-attention-all" hidden></button>
+                <p class="section__kicker">Immediate attention · Overdue &amp; blocked</p>
+                <h2 class="section__title" id="attention-heading">Priority rail</h2>
               </div>
             </div>
-            <div class="attention-grid" id="attention-list"></div>
-          </section>
-
-          <!-- Question 3: Which clients have the most work at risk? -->
-          <section class="section clients-section animate-in" id="clients-section" style="--stagger: 3" aria-labelledby="clients-heading">
-            <div class="section__head">
-              <div>
-                <p class="section__kicker">02 · Risk by account</p>
-                <h2 class="section__title" id="clients-heading">Client workload &amp; risk</h2>
+            <div class="section__actions">
+              <span class="section__meta" id="attention-summary"></span>
+              <div class="rail-nav" aria-label="Scroll priority queue">
+                <button type="button" class="icon-btn icon-btn--sm" id="rail-prev" aria-label="Scroll priority rail left" data-tooltip="Previous">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn--sm" id="rail-next" aria-label="Scroll priority rail right" data-tooltip="Next">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
               </div>
-              <div class="section__actions">
-                <span class="section__meta">Select to filter</span>
-                <button type="button" class="text-btn" id="clear-client-card" hidden>All clients</button>
+              <button type="button" class="text-btn" id="toggle-attention-all" hidden></button>
+            </div>
+          </div>
+          <div class="priority-rail" id="attention-list"></div>
+        </section>
+
+        <!-- Q3: Client Identity & Risk Strip -->
+        <section class="section clients-section animate-in" id="clients-section" style="--stagger: 3" aria-labelledby="clients-heading">
+          <div class="section__head">
+            <div class="section__head-left">
+              <span class="section__index">02</span>
+              <div>
+                <p class="section__kicker">Account health · Ordered by risk</p>
+                <h2 class="section__title" id="clients-heading">Clients &amp; workload</h2>
               </div>
             </div>
-            <div class="client-grid" id="client-grid"></div>
-          </section>
-        </div>
+            <div class="section__actions">
+              <span class="section__meta">Select an account to isolate its queue</span>
+              <button type="button" class="text-btn" id="clear-client-card" hidden>Show all</button>
+            </div>
+          </div>
+          <div class="client-grid" id="client-grid"></div>
+        </section>
 
-        <!-- Question 2: What should I work on next? -->
+        <!-- Q2: Carefully Structured & Visually Grouped All-Work Section -->
         <section class="section queue-section animate-in" id="queue-section" style="--stagger: 4" aria-labelledby="queue-heading">
           <div class="section__head">
-            <div>
-              <p class="section__kicker">03 · Prioritized schedule</p>
-              <h2 class="section__title" id="queue-heading">Work queue</h2>
+            <div class="section__head-left">
+              <span class="section__index">03</span>
+              <div>
+                <p class="section__kicker">What to work on next</p>
+                <h2 class="section__title" id="queue-heading">Structured queue</h2>
+              </div>
             </div>
             <div class="section__actions">
               <span class="section__meta" id="queue-count"></span>
@@ -279,25 +301,8 @@
             <div class="active-chips" id="active-chips" hidden></div>
           </div>
 
-          <!-- Desktop Table View -->
-          <div class="table-wrap" id="table-wrap">
-            <table class="work-table">
-              <thead>
-                <tr>
-                  <th class="col-job">Job</th>
-                  <th class="col-client">Client</th>
-                  <th class="col-status">Status</th>
-                  <th class="col-priority">Priority</th>
-                  <th class="col-owners">Owners</th>
-                  <th class="col-due">Due</th>
-                </tr>
-              </thead>
-              <tbody id="work-rows"></tbody>
-            </table>
-          </div>
-
-          <!-- Mobile Card View -->
-          <div class="mobile-cards" id="mobile-cards"></div>
+          <!-- Visually Grouped Work Lanes (replaces 50 identical rows) -->
+          <div class="grouped-work" id="grouped-work"></div>
 
           <!-- Empty State -->
           <div class="empty-state" id="empty-state" hidden></div>

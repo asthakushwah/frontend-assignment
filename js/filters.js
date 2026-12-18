@@ -15,13 +15,13 @@ import {
  * Lower score = appears earlier in the Smart queue.
  */
 export function computeWorkScore(item, today) {
+  const days = diffDays(item.due, today);
   if (item.status === "done") {
-    return 100000 - Date.parse(item.due);
+    return 1000000 - days;
   }
 
   const overdue = isItemOverdue(item, today);
   const blocked = isItemBlocked(item);
-  const days = diffDays(item.due, today);
   const prioWeight = PRIORITY_META[item.priority]?.weight ?? 2;
 
   let tier = 4;
@@ -221,4 +221,51 @@ export function computeClientHealth(items, today, clientBrands) {
       riskScore: g.overdue * 3 + g.blocked * 2.5 + g.urgent * 2 + g.atRisk,
     }))
     .sort((a, b) => b.atRisk - a.atRisk || b.riskScore - a.riskScore || a.name.localeCompare(b.name));
+}
+
+/**
+ * Group filtered/sorted work items into structured visual lanes rather than 50 identical flat rows.
+ */
+export function groupWorkItems(items, today, sortBy) {
+  if (sortBy === "priority_desc") {
+    const tiers = [
+      { key: "urgent", title: "Urgent priority", dot: "coral", items: [] },
+      { key: "high", title: "High priority", dot: "lime", items: [] },
+      { key: "normal", title: "Normal priority", dot: "neutral", items: [] },
+      { key: "low", title: "Low priority", dot: "neutral", items: [] },
+    ];
+    const map = new Map(tiers.map((t) => [t.key, t]));
+    for (const item of items) {
+      (map.get(item.priority) || map.get("normal")).items.push(item);
+    }
+    return tiers.filter((t) => t.items.length > 0);
+  }
+
+  if (sortBy === "due_desc" || sortBy === "id_asc") {
+    return items.length
+      ? [{ key: "sorted", title: sortBy === "id_asc" ? "All jobs by ID" : "Latest due first", dot: "lime", items }]
+      : [];
+  }
+
+  // Default "smart" & "due_asc": structured action lanes
+  const lanes = [
+    { key: "critical", title: "Overdue & blocked", dot: "coral", items: [] },
+    { key: "due_soon", title: "Due today & next 3 days", dot: "lime", items: [] },
+    { key: "upcoming", title: "Upcoming schedule", dot: "neutral", items: [] },
+    { key: "completed", title: "Completed", dot: "done", items: [] },
+  ];
+
+  for (const item of items) {
+    if (item.status === "done") {
+      lanes[3].items.push(item);
+    } else if (isItemOverdue(item, today) || isItemBlocked(item)) {
+      lanes[0].items.push(item);
+    } else {
+      const delta = diffDays(item.due, today);
+      if (delta >= 0 && delta <= 3) lanes[1].items.push(item);
+      else lanes[2].items.push(item);
+    }
+  }
+
+  return lanes.filter((lane) => lane.items.length > 0);
 }

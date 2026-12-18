@@ -5,15 +5,15 @@ Redesign of a production studio's **All work** screen (`50` jobs across `5` clie
 ## 1. The three questions the dashboard answers
 
 1. **What needs my attention right now?**
-   - Answered immediately by the **Overview metrics strip** (`10` overdue, `4` blocked, `15` due today & within 3 days, `9/50` completed) and the **Needs attention now** triage section at the top of the page.
-   - Overdue and blocked jobs are surfaced with explicit severity indicators (such as `WRD-128`, which is both `blocked` and `4d overdue`, and `WRD-104`, which is both `urgent` and `3d overdue`) instead of being buried inside an ID-sorted table.
+   - Answered immediately by the **Hero signal counters** (`10` overdue, `4` blocked, `15` due within 3 days, `18%` completion velocity) and the horizontal **Priority rail** above the queue.
+   - Overdue and blocked jobs are surfaced with coral and amber indicators (`WRD-128` blocked + `4d overdue`, `WRD-104` urgent + `3d overdue`) instead of being buried inside an ID-sorted table.
 
 2. **What should I work on next?**
-   - Answered by the **Work queue**, which defaults to a priority-and-deadline **Next up** sort order (overdue/blocked items first, then active urgent/due-today jobs, then upcoming deadlines, with completed jobs de-emphasized at the bottom or optionally hidden).
-   - Cumulative search, quick-focus pills, client/status/priority/owner filters, and sorting work together to narrow the queue without losing context.
+   - Answered by the **Structured queue**, which groups filtered work into collapsible visual lanes (`Overdue & blocked`, `Due today & next 3 days`, `Upcoming schedule`, `Completed`) ordered by actionability (`computeWorkScore`), with inline expandable job rows and a full slide-over detail inspector.
+   - Cumulative search, quick-focus pills, animated client/status/priority/owner/sort dropdowns, and the `Cmd/Ctrl + K` command palette work together seamlessly.
 
 3. **Which clients or projects have the most work at risk?**
-   - Answered by **Client workload & risk**, which aggregates active, overdue, blocked, urgent, and completed counts per client and automatically orders accounts by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs appear first). Clicking any client card filters the queue to that account.
+   - Answered by **Clients & workload**, which gives each client a compact monogram badge, risk pill, and animated proportional workload bar ordered by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs first). Clicking any client card filters the queue to that account.
 
 ## 2. What was removed and why
 

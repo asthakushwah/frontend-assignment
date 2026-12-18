@@ -124,3 +124,31 @@ export function updateNavIndicator(navContainer, indicatorEl) {
   indicatorEl.style.height = `${activeRect.height}px`;
   indicatorEl.style.transform = `translateY(${top}px)`;
 }
+
+/**
+ * Lightweight 3D micro-tilt on hover for priority & client cards (desktop pointer only).
+ */
+export function attachCardTilt(container, selector) {
+  if (!container || prefersReducedMotion()) return;
+
+  container.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const card = e.target.closest(selector);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.setProperty("--rx", `${(-py * 3.2).toFixed(2)}deg`);
+    card.style.setProperty("--ry", `${(px * 3.6).toFixed(2)}deg`);
+  });
+
+  container.addEventListener("pointerout", (e) => {
+    const card = e.target.closest(selector);
+    if (!card) return;
+    if (!card.contains(e.relatedTarget)) {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    }
+  });
+}
