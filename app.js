@@ -92,6 +92,7 @@ const state = {
   pageSizeLimit: PAGE_SIZE,
   selectedJobId: null,
   expandedJobs: new Set(),
+  expandedPriority: new Set(),
   collapsedGroups: new Set(),
 };
 
@@ -350,14 +351,13 @@ function render({ animateLayout = false } = {}) {
     dom.heroScopePill.hidden = true;
   }
 
+  dom.modeBadge.className = `mode-badge mode-badge--${state.datasetMode}`;
   if (state.datasetMode === "overloaded") {
-    dom.modeBadge.hidden = false;
     dom.modeBadge.textContent = "5× Overloaded · 250 jobs";
   } else if (state.datasetMode === "empty") {
-    dom.modeBadge.hidden = false;
-    dom.modeBadge.textContent = "Empty State";
+    dom.modeBadge.textContent = "Empty · 0 jobs";
   } else {
-    dom.modeBadge.hidden = true;
+    dom.modeBadge.textContent = "Normal · 50 jobs";
   }
 
   dom.subtitle.innerHTML = items.length
@@ -386,6 +386,14 @@ function render({ animateLayout = false } = {}) {
   };
   dom.metricsStrip.innerHTML = renderHeroMetrics(metrics, state, state.today, prevMetrics, isInitial);
   runMetricCounters();
+  if (isInitial) {
+    requestAnimationFrame(() => {
+      const bar = dom.metricsStrip.querySelector(".ledger-bar__fill");
+      if (bar && bar.dataset.targetWidth) {
+        bar.style.width = bar.dataset.targetWidth;
+      }
+    });
+  }
   state.prevMetrics = metrics;
   state.hasRenderedOnce = true;
 
@@ -395,7 +403,7 @@ function render({ animateLayout = false } = {}) {
   dom.clientsSection.hidden = !hasData;
 
   if (hasData) {
-    dom.attentionSummary.textContent = `${attentionItems.length} needing attention`;
+    dom.attentionSummary.textContent = `${attentionItems.length} overdue or blocked`;
     if (attentionItems.length > 8) {
       dom.toggleAttentionAll.hidden = false;
       dom.toggleAttentionAll.textContent = state.showAllAttention
@@ -409,7 +417,8 @@ function render({ animateLayout = false } = {}) {
       attentionItems,
       state.today,
       state.peopleByInitials,
-      state.showAllAttention
+      state.showAllAttention,
+      state.expandedPriority
     );
 
     dom.clientGrid.innerHTML = renderClientGrid(clients, state.client);
@@ -570,6 +579,7 @@ function setDatasetMode(mode) {
   state.pageSizeLimit = PAGE_SIZE;
   state.showAllAttention = false;
   state.expandedJobs.clear();
+  state.expandedPriority.clear();
   if (mode === "empty") {
     closeDetailDrawer();
   }
@@ -626,6 +636,24 @@ function bindEvents() {
         state.collapsedGroups.add(key);
         section?.classList.add("is-collapsed");
         groupHeader.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+
+    const expandPriorityBtn = e.target.closest("[data-expand-priority]");
+    if (expandPriorityBtn) {
+      const id = expandPriorityBtn.dataset.expandPriority;
+      const cardEl = expandPriorityBtn.closest("[data-priority-card]");
+      if (state.expandedPriority.has(id)) {
+        state.expandedPriority.delete(id);
+        cardEl?.classList.remove("is-expanded");
+        expandPriorityBtn.setAttribute("aria-expanded", "false");
+        expandPriorityBtn.textContent = "Details";
+      } else {
+        state.expandedPriority.add(id);
+        cardEl?.classList.add("is-expanded");
+        expandPriorityBtn.setAttribute("aria-expanded", "true");
+        expandPriorityBtn.textContent = "Less";
       }
       return;
     }
@@ -897,7 +925,11 @@ function bindEvents() {
 async function init() {
   dom.errorBanner.hidden = true;
   showSkeletons();
-  startRotatingPhrase(dom.heroRotator, ["Make things move.", "Unblock the work.", "Stay ahead."], 3400);
+  startRotatingPhrase(
+    dom.heroRotator,
+    ["Unblock the work.", "Stay ahead.", "Make things move.", "Nothing slips through."],
+    3400
+  );
   initScrollReveals(".scroll-reveal");
 
   try {

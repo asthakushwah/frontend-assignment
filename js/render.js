@@ -183,13 +183,13 @@ export function renderHeroMetrics(metrics, state, today, prevMetrics, isInitial)
       <span class="ledger-item__value"><span data-count-key="completionPct" data-from="${p.completionPct}" data-to="${metrics.completionPct}" data-delay="${delay}">${p.completionPct}</span><span class="ledger-item__unit">%</span></span>
       <span class="ledger-item__hint">${metrics.done}/${metrics.total} done · ${metrics.active} active</span>
       <span class="ledger-bar" aria-hidden="true">
-        <span class="ledger-bar__fill" style="width:${metrics.completionPct}%"></span>
+        <span class="ledger-bar__fill" data-target-width="${metrics.completionPct}%" style="width:${isInitial ? 0 : metrics.completionPct}%"></span>
       </span>
     </button>
   `;
 }
 
-export function renderPriorityRail(attentionItems, today, peopleByInitials, showAll) {
+export function renderPriorityRail(attentionItems, today, peopleByInitials, showAll, expandedPriority = new Set()) {
   if (!attentionItems.length) {
     return `
       <div class="attention-all-clear">
@@ -210,33 +210,75 @@ export function renderPriorityRail(attentionItems, today, peopleByInitials, show
           : blocked
           ? "priority-card--blocked"
           : "";
+      const isExpanded = expandedPriority.has(item.id);
 
       const relDue = formatRelativeDue(item, today);
-      const ownerNames = item.owners
-        .map((init) => peopleByInitials.get(init)?.name || init)
+      const reasonText =
+        overdue && blocked
+          ? `${relDue} · Blocked`
+          : overdue
+          ? relDue
+          : `Blocked · Due ${formatShortDate(item.due)}`;
+
+      const ownerDetails = item.owners
+        .map((init) => {
+          const person = peopleByInitials.get(init);
+          return person ? `${person.name} (${person.role})` : init;
+        })
         .join(", ");
 
       return `
-        <button type="button" class="priority-card ${cardMod}" data-job-id="${escapeHtml(item.id)}">
-          <div>
-            <div class="priority-card__top">
-              <div class="priority-card__flags">
-                ${overdue ? `<span class="badge badge--overdue">${ICONS.alert}${escapeHtml(relDue)}</span>` : ""}
-                ${renderStatusBadge(item.status)}
-                ${item.priority === "urgent" || item.priority === "high" ? renderPriorityTag(item.priority) : ""}
-              </div>
-              <span class="job-id">${escapeHtml(item.id)}</span>
-            </div>
-            <p class="priority-card__title" style="margin-top:11px">${escapeHtml(item.title)}</p>
-          </div>
-          <div class="priority-card__foot">
-            <span class="priority-card__client"><strong>${escapeHtml(item.client)}</strong> · ${escapeHtml(item.type)}</span>
-            <span class="priority-card__meta" title="${escapeHtml(ownerNames)}">
-              ${escapeHtml(item.owners.join("·"))} · ${escapeHtml(formatShortDate(item.due))}
-              <span class="card-arrow" aria-hidden="true">→</span>
+        <article class="priority-card ${cardMod} ${isExpanded ? "is-expanded" : ""}" data-priority-card="${escapeHtml(item.id)}">
+          <div class="priority-card__top">
+            <span class="priority-reason ${overdue ? "priority-reason--coral" : "priority-reason--amber"}">
+              ${overdue ? ICONS.alert : ICONS.blocked}
+              <span>${escapeHtml(reasonText)}</span>
             </span>
+            <span class="job-id">${escapeHtml(item.id)}</span>
           </div>
-        </button>`;
+
+          <button type="button" class="priority-card__body" data-job-id="${escapeHtml(item.id)}">
+            <h3 class="priority-card__title">${escapeHtml(item.title)}</h3>
+            <p class="priority-card__account">
+              <strong>${escapeHtml(item.client)}</strong>
+              <span aria-hidden="true">·</span>
+              <span>${escapeHtml(item.brand)}</span>
+            </p>
+            <div class="priority-card__badges">
+              ${renderStatusBadge(item.status)}
+              ${item.priority === "urgent" || item.priority === "high" ? renderPriorityTag(item.priority) : ""}
+            </div>
+          </button>
+
+          <div class="priority-card__foot">
+            <span class="priority-card__meta" title="${escapeHtml(ownerDetails)}">
+              ${escapeHtml(item.owners.join(" · "))} · Due ${escapeHtml(formatShortDate(item.due))}
+            </span>
+            <div class="priority-card__actions">
+              <button
+                type="button"
+                class="priority-expand-btn"
+                data-expand-priority="${escapeHtml(item.id)}"
+                aria-expanded="${isExpanded}"
+              >
+                ${isExpanded ? "Less" : "Details"}
+              </button>
+              <button type="button" class="priority-open-btn" data-job-id="${escapeHtml(item.id)}" aria-label="Inspect ${escapeHtml(item.id)}">
+                <span class="card-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="priority-card__expand">
+            <div class="priority-card__expand-inner">
+              <div class="priority-expand-box">
+                <div><span>Deliverable:</span> <strong>${escapeHtml(item.type)}</strong></div>
+                <div><span>Owners:</span> <strong>${escapeHtml(ownerDetails)}</strong></div>
+                <div><span>Deadline:</span> <strong>${escapeHtml(formatFullDate(item.due))}</strong></div>
+              </div>
+            </div>
+          </div>
+        </article>`;
     })
     .join("");
 }

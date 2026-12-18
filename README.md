@@ -13,12 +13,12 @@ Redesign of a production studio's **All work** screen (`50` jobs across `5` clie
    - Cumulative search, quick-focus pills, animated client/status/priority/owner/sort dropdowns, and the `Cmd/Ctrl + K` command palette work together seamlessly.
 
 3. **Which clients or projects have the most work at risk?**
-   - Answered by **Clients & workload**, which gives each client a compact monogram badge, risk pill, and animated proportional workload bar ordered by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs first). Clicking any client card filters the queue to that account.
+   - Answered by **Clients at risk**, an architectural hairline ledger giving each client a monogram badge, risk pill, and animated proportional workload bar ordered by risk (`Bloom Skincare` with `5` at-risk jobs and `Sunrise Foods` with `4` at-risk jobs first). Clicking any client column filters the queue to that account.
 
 ## 2. What was removed and why
 
 - **Dead placeholder navigation links (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`)**: Removed non-functional `#` links and replaced the production links with real workflow filters (`All work`, `Needs attention`, `Pre-production`, `Post & delivery`) backed by `item.type`.
-- **Redundant 9-column table density on laptop/mobile**: Consolidated `ID`, `Title`, and `Type` into a single scannable `Job` cell and paired `Brand` under `Client` in the desktop table, while switching to stacked job cards below `900px` so no horizontal scrolling is required.
+- **Redundant 9-column flat table density**: Consolidated `ID`, `Title`, and `Type` into a single scannable `Job` cell and paired `Brand` under `Client`, transitioning seamlessly from wide multi-column rows on desktop to stacked cards below `900px` with zero horizontal scrolling.
 - **Ambiguous shared status styling**: In the original stylesheet, `in_progress`, `client_review`, and `blocked` shared the same amber diamond styling. Replaced with distinct, color- and icon-coded badges (`Blocked`, `Client review`, `In progress`, `To do`, `Done`) plus an explicit `Overdue` timing badge.
 
 ## 3. What was grouped and why
