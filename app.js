@@ -157,10 +157,78 @@ const dom = {
   cmdkDialog: document.getElementById("cmdk-dialog"),
   cmdkInput: document.getElementById("cmdk-input"),
   cmdkList: document.getElementById("cmdk-list"),
+  toastRegion: document.getElementById("toast-region"),
 };
 
 let cmdk = null;
 let openDropdownKey = null;
+let toastTimer = null;
+let copyBtnTimer = null;
+
+function showToast(message, variant = "success", detail = "") {
+  if (!dom.toastRegion) return;
+  clearTimeout(toastTimer);
+
+  const toast = document.createElement("div");
+  toast.className = `toast toast--${variant}`;
+  toast.setAttribute("role", variant === "error" ? "alert" : "status");
+  toast.innerHTML = `
+    <span class="toast__dot" aria-hidden="true"></span>
+    <span>${escapeHtml(message)}</span>
+    ${detail ? `<span class="toast__id">${escapeHtml(detail)}</span>` : ""}
+  `;
+
+  dom.toastRegion.innerHTML = "";
+  dom.toastRegion.appendChild(toast);
+
+  toastTimer = setTimeout(() => {
+    if (toast.parentNode === dom.toastRegion) {
+      toast.remove();
+    }
+  }, 2400);
+}
+
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to execCommand when Clipboard API is denied or unavailable
+    }
+  }
+
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.left = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+
+    const selection = document.getSelection();
+    const prevRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+
+    if (prevRange && selection) {
+      selection.removeAllRanges();
+      selection.addRange(prevRange);
+    }
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 function getActiveItems() {
   if (state.datasetMode === "empty") return [];
@@ -825,14 +893,21 @@ function bindEvents() {
     }
 
     const copyBtn = e.target.closest("#copy-job-id");
-    if (copyBtn && navigator.clipboard) {
-      const id = copyBtn.dataset.copyId;
-      navigator.clipboard.writeText(id).then(() => {
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => {
-          if (document.body.contains(copyBtn)) copyBtn.textContent = "Copy ID";
-        }, 1400);
-      }).catch(() => {});
+    if (copyBtn) {
+      const id = copyBtn.dataset.copyId || state.selectedJobId;
+      copyTextToClipboard(id).then((ok) => {
+        copyBtn.focus({ preventScroll: true });
+        if (ok) {
+          clearTimeout(copyBtnTimer);
+          copyBtn.textContent = "Copied!";
+          showToast("Job ID copied!", "success", id);
+          copyBtnTimer = setTimeout(() => {
+            if (document.body.contains(copyBtn)) copyBtn.textContent = "Copy ID";
+          }, 1400);
+        } else {
+          showToast("Failed to copy job ID.", "error", id);
+        }
+      });
     }
   });
 
